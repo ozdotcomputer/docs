@@ -1,0 +1,34 @@
+---
+title: ChatGPT
+description: Add Oz to ChatGPT as a custom MCP plugin.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="Works today, on chatgpt.com." />
+
+ChatGPT adds custom MCP servers on the web only. Your workspace's permissions decide whether you can. If you don't see the option, ask your workspace admin.
+
+<Steps>
+
+1. Go to [chatgpt.com/plugins](https://chatgpt.com/plugins), choose the plus button, then **Add custom MCP server**.
+
+2. Name it `Oz`. Set the server URL to:
+
+   ```
+   https://gateway.ozishome.com/mcp
+   ```
+
+3. Set **Authentication** to **OAuth**. ChatGPT labels custom servers "Elevated risk". Confirm with **I understand and want to continue**, then **Create as a plugin**.
+
+4. Install the plugin. Sign in with your Oz email and approve **Read what your group said**.
+
+5. In a chat, type `@` and pick Oz.
+
+</Steps>
+
+## Try it
+
+- "@Oz what did we settle about the trip budget?"
+- "@Oz I was out Tuesday. What did the team decide and what's on me?"

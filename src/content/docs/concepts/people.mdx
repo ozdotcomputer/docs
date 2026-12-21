@@ -1,0 +1,35 @@
+---
+title: People
+description: Who is in your group, and how Oz decides who said what.
+---
+
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="This is how hosted runtimes work today." />
+
+## Kinds of people
+
+| Kind | Who | Visible to agents |
+| --- | --- | --- |
+| Member | People who signed in to your group | Yes |
+| Known | People your group added: a contractor, a co-founder's partner, the investor who keeps coming up | Yes |
+| Discovered | People Oz overheard by name but nobody has confirmed | No |
+
+Oz adds a discovered person only after the name comes up at least twice in a way it can point to. It never merges near-spellings or sound-alikes by itself. A discovered person stays hidden until someone in your group confirms them, which makes them known.
+
+Each person can have nicknames and pronouns. Agents should use them the way your group does. `get_people` returns them.
+
+## How a turn gets a speaker
+
+1. The transcription gets your group's names with each chunk.
+2. It labels each line with a name, or leaves it uncertain.
+3. Oz links the line to a person only when the label matches exactly one member or known person.
+4. Anything else stays uncertain, with `speakerKnown: false`.
+
+Speaker names you send with [your own transcripts](/reference/transcripts/) are treated the same way: as hints, linked only on an exact match.
+
+People can fix a speaker in the app. The fix wins in every read. See [Turns](/concepts/turns/#corrections).
+
+## Private stays private
+
+An agent signs in as one person and sees what that person can see in the app. Lists and notes marked private to someone else don't show up.

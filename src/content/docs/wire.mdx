@@ -1,0 +1,51 @@
+---
+title: API reference
+description: The /v1 device wire. Base URL, auth, conventions, and every endpoint.
+---
+
+import Status from "../../components/Status.astro";
+
+:::note[Preview mock of the rendered reference]
+The real reference is rendered at build time from `openapi/v1.json`, pinned from an `sdk-effect` release. These pages are written by hand from the contract on `main` as of 2026-12-19, in the layout the rendered pages will have.
+:::
+
+<Status state="shipped">
+  The four `/v1` routes and problem+json errors are live. The published spec (`openapi/v1.json` in `sdk-effect` 1.0.0) is in progress.
+</Status>
+
+## Base URL
+
+Your runtime's URL, from the developer section. Every path below is relative to it.
+
+```txt
+https://<your-runtime-host>/v1/...
+```
+
+There is no runtime id in paths or headers. The host names the runtime.
+
+## Endpoints
+
+| Endpoint | Purpose | State |
+| --- | --- | --- |
+| [`POST /v1/audio`](/reference/audio/) | Upload one chunk of audio | Shipped |
+| [`POST /v1/transcripts`](/reference/transcripts/) | Send turns you transcribed yourself | In progress |
+| [`PUT /v1/device/heartbeat`](/reference/heartbeat/) | Report the device is alive, with optional status | Shipped; device-neutral body proposed |
+| [`GET /v1/device/config`](/reference/config/) | Read this device's settings and the group profile | Shipped |
+
+## Conventions
+
+- **Auth:** `Authorization: Bearer <device token>` on every request. See [Device tokens](/guides/device-tokens/).
+- **Bodies:** JSON with snake_case fields, except `/v1/audio`, which is `multipart/form-data`.
+- **Time:** RFC 3339 with an offset (`2027-01-14T18:02:11-05:00`). Durations and offsets are integer milliseconds named `*_ms`.
+- **Errors:** RFC 9457 `application/problem+json` with a stable `code`. See [Errors](/reference/errors/).
+- **Unknown fields:** clients must ignore unknown response fields and tolerate unknown enum values. The runtime adds fields within v1 without notice.
+- **User-Agent:** required, starting with `<name>/<version>`, for example `my-recorder/0.4.1`. Without it the runtime answers `400`. The official clients send `sdk-ts/1.0.2`, `sdk-go/1.0.0` or `pi-mic/0.3.0`. It is the only thing the runtime learns about your client, and it is how we warn you before a [cutoff](/reference/versioning/#426-upgrade-required).
+
+## The spec
+
+```sh
+# Planned: release asset of sdk-effect 1.0.0
+curl -LO https://github.com/ozdotcomputer/sdk-effect/releases/download/v1.0.0/openapi.json
+```
+
+The spec has its own semver (`1.x.y`), released from `sdk-effect` together with conformance fixtures. Generate your own client from it if `sdk-ts` and `sdk-go` do not fit, and run the fixtures against it.

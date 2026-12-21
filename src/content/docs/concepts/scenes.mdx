@@ -1,0 +1,62 @@
+---
+title: Scenes and days
+description: How turns become conversations, and conversations become the state of the day.
+---
+
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="This is how hosted runtimes work today." />
+
+## Scenes
+
+A scene is one conversation: a run of turns on one device that belong together. Oz groups them in the background about every 15 minutes.
+
+A new scene starts when:
+
+- the room has been quiet for a while (Oz looks for breaks after about 10 minutes, and always breaks after 30), or
+- the conversation clearly changes: new people, a new subject.
+
+Oz waits for every active device to catch up before closing a scene, so a mic with a slow network doesn't end up with half a conversation. A device that has been silent for 10 minutes stops holding the others back.
+
+### What a scene holds
+
+| Field | Meaning |
+| --- | --- |
+| `sceneKey` | Id for the scene. Use it with `read_scene` |
+| `label` | A short handle, under 15 words. A name for the scene, not a summary |
+| start and end | When it began and ended |
+| `inRoom` | Who was there |
+| `mentioned` | People talked about who weren't there |
+| `tag` | `group`, `work`, `media` or `mixed` |
+| `closed` | `false` while the conversation may still be going |
+| `doubts` | Lines Oz isn't sure about, such as a speaker that may be wrong |
+
+Who was in the room comes from `inRoom`, not from greetings in the text. "Hi Jules" doesn't put Jules in the room.
+
+### Points
+
+Each scene gets points: the separate moments in it, written in plain words. Every point cites the turn ids it came from. Points are the fastest way to read a conversation; the cited turns are how you check them.
+
+When someone corrects a turn a scene cites, Oz writes a new version of the scene and its points. The old version stays.
+
+## The day and the handoff
+
+The handoff is Oz's picture of where the day stands. A new version is written every hour, and a final one after the day ends.
+
+| Field | Meaning |
+| --- | --- |
+| `dayStands` | What is true now: decisions, plans, open questions. Each claim cites turns and scenes |
+| `dayInParts` | The day in segments: morning standup, lunch, the afternoon call |
+| `throughLine` | The last turn this version covers |
+| `version`, `kind` | Hourly or end-of-day. Reads prefer end-of-day when it exists |
+
+A later clear decision wins over an earlier tentative one. If Tuesday's "maybe Friday" became Wednesday's "Thursday, final", the handoff says Thursday.
+
+## Reading scenes and days
+
+- `list_scenes` lists a day's scenes with who was in the room.
+- `read_scene` returns a scene's turns, with its points on the first page.
+- `read_day` returns every scene of a day with its points, in pages. It is built when you ask, from the current version of each scene.
+- `read_handoff` returns the latest handoff for a day.
+
+For "what did we decide today", start with `read_day` and read every page. Then open only the turns you need to check.

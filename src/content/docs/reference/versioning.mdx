@@ -1,0 +1,79 @@
+---
+title: Versioning and 426
+description: What can change inside v1, how deprecation is announced, and when a client version is rejected.
+---
+
+import Status from "../../../components/Status.astro";
+
+## Inside v1, only additive changes
+
+Inside `/v1` the runtime may add:
+
+- new endpoints
+- new optional request fields
+- new response fields
+- new enum values, for example a new turn `kind`
+- new problem codes
+
+It never removes or renames a field, makes an optional field required, or changes what a field means. Your client must ignore response fields it does not know and tolerate enum values it does not know. The conformance fixtures shipped with the spec test both.
+
+Breaking changes go to `/v2`. `/v1` and `/v2` then run side by side for at least six months.
+
+## Deprecation
+
+A deprecated endpoint keeps working and adds three headers to every response:
+
+```http
+Deprecation: @1798761600
+Sunset: Sat, 01 Jan 2028 00:00:00 GMT
+Link: <https://oz.computer/changelog/v1-device-config>; rel="deprecation"
+```
+
+`Deprecation` (RFC 9745) is when it was deprecated, `Sunset` (RFC 8594) when it stops working. The spec marks the operation `deprecated: true`. The official clients log a warning once per process when they see `Deprecation`.
+
+## Spec and client versions
+
+| What | Versioned as | Example |
+| --- | --- | --- |
+| The wire | Path prefix | `/v1` |
+| The OpenAPI spec | Its own semver, released from `sdk-effect` | `1.3.0` |
+| Clients and templates | Their own semver, released on their own schedule | `sdk-ts/1.0.2`, `sdk-go/v1.1.0`, `pi-mic/0.3.0` |
+
+A minor spec release adds endpoints or fields. A client picks them up in its next release. An older client keeps working because changes are additive.
+
+## 426 Upgrade Required
+
+<Status state="planned">
+  The `upgrade_required` problem exists in the catalog. Recording client versions and enforcing a cutoff is planned.
+</Status>
+
+### Every client names its version
+
+Every `/v1` request must start its `User-Agent` with `<name>/<version>`, where the version is semver:
+
+```http
+User-Agent: sdk-go/1.1.0
+User-Agent: my-recorder/0.4.1 sdk-ts/1.0.2
+```
+
+A request with no `User-Agent`, or one whose first product has no version, gets [`400 invalid_request`](/problems/invalid_request/). The official clients and curl already send one. If you wrap an official client, put your own name first; the runtime checks every product it recognizes in the header, so `sdk-ts/1.0.2` above is still checked.
+
+### When a version is cut off
+
+Inside v1 the runtime rejects a client version for one reason only: a known security problem with that version. Then:
+
+1. We publish a GitHub Security Advisory naming the affected versions and the fixed version.
+2. We announce a cutoff date. Until then, the developer section marks affected devices **Update needed**.
+3. After the date, the runtime answers requests from affected versions with [`426 upgrade_required`](/problems/upgrade_required/):
+
+```json
+{
+  "type": "https://oz.computer/problems/upgrade_required",
+  "title": "This client version is no longer accepted.",
+  "status": 426,
+  "code": "upgrade_required",
+  "minimum_version": "1.4.2"
+}
+```
+
+Once a cutoff is active for a client, a request that names that client without a readable version is treated as older than the cutoff and gets `426` too. Removing the version does not get around it. Versions without an announced cutoff are never rejected.

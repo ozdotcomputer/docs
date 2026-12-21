@@ -1,0 +1,37 @@
+---
+title: Claude
+description: Add Oz to Claude on the web, desktop and mobile.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="Works today." />
+
+Add Oz once on claude.ai or the desktop app. It then shows up on your phone too.
+
+<Steps>
+
+1. Open **Settings > Connectors**, choose **Add**, then **Add custom connector**.
+
+2. Name it `Oz` and paste the URL:
+
+   ```
+   https://gateway.ozishome.com/mcp
+   ```
+
+   If Claude asks for a sign-in method, pick **OAuth** with **Automatic registration**.
+
+3. Choose **Connect**. Sign in with your Oz email, enter the code, and approve **Read what your group said**.
+
+4. In a chat, open the tools menu and make sure Oz is on.
+
+</Steps>
+
+Every plan can add Oz. The Free plan allows one custom connector. On Team and Enterprise, an owner adds Oz under **Organization settings > Connectors** first. Each person then presses **Connect** and signs in with their own Oz account.
+
+## Try it
+
+- "What did we decide about the weekend?"
+- "I missed dinner. What came up and what do I need to do?"
+- "Draft a reply to Jules using what we agreed this morning."

@@ -1,0 +1,57 @@
+---
+title: Grok and Grok Bot
+description: Connect Oz to the Grok app or to Grok Bot.
+---
+
+import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="Works today." />
+
+Grok Bot is xAI's agent. It works across your computer and apps, so it can act on what your group decided: book the table, file the ticket, draft the email. The Grok app is the chat assistant. Both take Oz as a custom connector.
+
+<Tabs syncKey="grok">
+<TabItem label="Grok Bot">
+
+<Steps>
+
+1. In the Grok Bot desktop app, open **Connect apps** and choose **Add a custom connector**.
+
+2. Set **Type** to **Remote HTTPS** and the server URL to:
+
+   ```
+   https://gateway.ozishome.com/mcp
+   ```
+
+3. Choose **Add plugin**. Sign in with your Oz email and approve **Read what your group said**.
+
+</Steps>
+
+You can also ask the Bot to add it: "Add the MCP server at https://gateway.ozishome.com/mcp."
+
+</TabItem>
+<TabItem label="Grok app">
+
+<Steps>
+
+1. Go to [grok.com/connectors](https://grok.com/connectors), choose **New Connector**, then **Custom**.
+
+2. Paste the URL:
+
+   ```
+   https://gateway.ozishome.com/mcp
+   ```
+
+3. Sign in with your Oz email and approve **Read what your group said**.
+
+</Steps>
+
+On Business and Enterprise, an admin sets up the connector first.
+
+</TabItem>
+</Tabs>
+
+## Try it
+
+- "Check what we said about dinner Saturday and book a table that fits."
+- "Find what Mira promised to send the landlord and draft it for her."

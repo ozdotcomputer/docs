@@ -1,0 +1,18 @@
+---
+title: Preview status
+description: What is live, what is being built and what is planned for the developer preview.
+---
+
+import StatusTable from "../../components/StatusTable.astro";
+
+As of 2026-12-19. **Shipped** runs on hosted runtimes today. **In progress** is being built now and its shape can still change. **Planned** is not built yet.
+
+<StatusTable />
+
+## Not in the preview
+
+- Write tools on the MCP. They come in Q2 with one scope per resource.
+- The runtime source and a self-host image.
+- ESP32, browser and desktop mic templates.
+- Client telemetry of any kind. See [What we collect](/what-we-collect/).
+- Bring-your-own transcription keys. Send your own text through [`/v1/transcripts`](/reference/transcripts/) instead.

@@ -1,0 +1,78 @@
+---
+title: Device config
+description: GET /v1/device/config. This device's settings and the group profile.
+---
+
+import Endpoint from "../../../components/Endpoint.astro";
+import Status from "../../../components/Status.astro";
+
+<Endpoint method="GET" path="/v1/device/config" operationId="DeviceV1.config" />
+
+Returns this device's capture settings and a profile of the group: names, time zone and the people a transcriber should expect. Fetch it at start and when `version` changes. It is also the cheapest way to check a token.
+
+<Status state="shipped">
+  The live response still carries each member's `dob` and `voice_note`, left from when the Pi did its own transcription. They come out before the preview opens, so this page leaves them out.
+</Status>
+
+## Example
+
+```sh
+curl -s "$OZ_RUNTIME_URL/v1/device/config" -H "Authorization: Bearer $OZ_DEVICE_TOKEN"
+```
+
+## Responses
+
+### 200 `DeviceConfig`
+
+```json
+{
+  "device_id": "dev_7c1e2a90EXAMPLE",
+  "hostname": "studio",
+  "led_mode": "doa",
+  "capture_window": "speech_cut",
+  "min_window_sec": 10,
+  "max_window_sec": 60,
+  "chunk_seconds": 30,
+  "version": "3f9a1c",
+  "profile": {
+    "name": "Kestrel Labs",
+    "time_zone": "America/New_York",
+    "members": [
+      { "id": "per_mira", "name": "Mira Okafor", "nickname": "Mira", "pronouns": "she/her", "role": "admin" },
+      { "id": "per_theo", "name": "Theo Lindqvist", "nickname": null, "pronouns": "he/him", "role": "member" }
+    ],
+    "member_relations": [],
+    "visitors": [{ "id": "vis_jules", "name": "Jules", "relationship": "contractor" }],
+    "outsiders": [],
+    "mixup_pairs": [{ "a": "Mira", "b": "Nora" }]
+  }
+}
+```
+
+### Device settings
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `device_id` | string | The runtime's id for this device |
+| `hostname` | string | The name you gave the device |
+| `capture_window` | `fixed` \| `speech_cut` | Cut chunks on a fixed length, or at pauses in speech |
+| `min_window_sec`, `max_window_sec` | integer | Bounds for a `speech_cut` chunk |
+| `chunk_seconds` | integer | Length of a `fixed` chunk |
+| `led_mode` | `doa` \| `off` \| `beams` | LED behavior on mic arrays that have LEDs. Ignore it if yours does not |
+| `version` | string | Changes when any setting changes. Refetch when it does |
+
+### Profile
+
+| Field | Description |
+| --- | --- |
+| `name`, `time_zone` | The group's name and IANA time zone |
+| `members` | People in the group: `id`, `name`, `nickname`, `pronouns`, `role`. No dates of birth or notes |
+| `visitors` | Regular visitors with a `relationship` |
+| `outsiders` | People who are talked about but not in the room, with `aliases` and `ties` |
+| `mixup_pairs` | Names a transcriber tends to confuse. Use them in your vocabulary or prompt |
+
+Use the profile to prime your own transcriber with names, if you [bring your own transcription](/guides/own-transcription/). Do not cache it longer than until `version` changes.
+
+### Errors
+
+`401`, `403`, `426`, `429` and `5xx` as on every route. See [Errors](/reference/errors/).

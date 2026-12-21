@@ -1,0 +1,63 @@
+---
+title: How Oz works
+description: The path from audio in a room to something your agents can read.
+---
+
+import Status from "../../../components/Status.astro";
+import Pipeline from "../../../components/Pipeline.astro";
+
+Oz listens to a room and keeps a history of what was said. Each stage below takes the output of the one before it and adds structure. Nothing is overwritten on the way: every stage writes new records and keeps the old ones.
+
+<Status state="shipped" lead="This is how hosted runtimes work today." />
+
+<Pipeline
+  stages={[
+    { name: "Audio", what: "A device uploads a stretch of sound from the room.", href: "/concepts/audio/" },
+    { name: "Speech check", what: "Conversation goes on. Videos, music and noise stop here.", href: "/concepts/audio/#speech-check" },
+    { name: "Transcript", what: "Speech becomes text, split by who spoke.", href: "/concepts/audio/#transcription" },
+    { name: "Turns", what: "One line each: who said what, and when.", href: "/concepts/turns/" },
+    { name: "Scenes", what: "Turns grouped into conversations, with the points that came up.", href: "/concepts/scenes/" },
+    { name: "Day", what: "Where things stand: what was decided, what is still open.", href: "/concepts/scenes/#the-day-and-the-handoff" },
+  ]}
+/>
+
+Alongside the pipeline, Oz keeps track of [the people in your group](/concepts/people/) and turns what was said into [lists, notes and summaries](/concepts/what-oz-makes/).
+
+## Two ways in
+
+- **Audio.** A mic posts sound to [`POST /v1/audio`](/reference/audio/). Oz runs every stage.
+- **Transcripts.** You post text you already have to [`POST /v1/transcripts`](/reference/transcripts/). Oz skips the speech check and transcription and starts at turns.
+
+Both end up in the same history. An agent reading it can't tell which way a line came in, apart from the device it came from.
+
+## How long each stage takes
+
+Transcription starts as soon as an upload is accepted. Everything after it runs in the background on a schedule, so the picture fills in over the hour.
+
+| Stage | Ready after |
+| --- | --- |
+| Turns | A few minutes after the upload |
+| Scenes | About 15 minutes, longer while a conversation is still going |
+| Scene points | Within about 15 minutes of the scene |
+| Day handoff | Up to an hour, with a final pass after the day ends |
+
+An agent asking about something said a minute ago may find the turns but no scene yet. Search turns first when the question is about the last half hour.
+
+## Rules every stage follows
+
+- **History is append-only.** Reprocessing writes a new version. The original stays.
+- **People's corrections win.** If someone fixes a speaker or a line in the app, every read shows the fix.
+- **Unsure stays unsure.** When Oz can't tell who spoke, it says so instead of guessing.
+- **One group, one runtime.** Each group's history lives in its own database. No other group can read it.
+
+## Where to read each stage
+
+| Stage | MCP tools |
+| --- | --- |
+| Turns | `search_turns`, `get_turn_context` |
+| Scenes | `list_scenes`, `read_scene` |
+| Day | `read_day`, `read_handoff` |
+| People | `check_in`, `get_people` |
+| Lists, notes, routines | `get_list_entries`, `list_artifacts`, `read_artifact`, `list_routines`, `read_routine_run` |
+
+Details: [MCP reference](/mcp/).

@@ -1,0 +1,49 @@
+---
+title: Turns
+description: One line of speech. The unit everything else in Oz cites.
+---
+
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="This is how hosted runtimes work today." />
+
+A turn is one line of speech: one person saying one thing. Scenes, points, the day's handoff and list entries all point back to turns by id, so anyone can check a claim against what was actually said.
+
+## What a turn holds
+
+Search results carry the id, speaker, `speakerKnown`, time and text. The rest is stored and shapes how Oz reads the turn.
+
+| Field | Meaning |
+| --- | --- |
+| `turnId` | Stable id. Treat it as opaque |
+| speaker | Who said it, as a name from your group, or `uncertain` |
+| `speakerKnown` | `true` only when the speaker is linked to a person in your group |
+| `startedAt`, `endedAt` | Wall-clock time, from the chunk's capture start plus the line's offset |
+| `text` | What was said |
+| heard via | `live` in the room, `remote` from a call, or `media` from a speaker |
+| device | The device that heard it |
+
+## Streams
+
+Each device's turns form their own stream. Two mics in two rooms make two streams, and a call recorder posting transcripts makes a third. Scenes are built per stream, then the day pulls them together.
+
+## Who spoke
+
+A turn gets a person only when the speaker label matches exactly one person in your group. Anything else stays `uncertain`, and `speakerKnown` is `false`. Oz doesn't guess from voice similarity across chunks.
+
+That means agents should check `speakerKnown` before saying "Mira said". When it's `false`, "someone said" or "it sounded like Mira" is the honest answer. The server's instructions to agents say the same.
+
+## Echoes
+
+When two devices hear the same words at nearly the same moment and one copy came out of a speaker (a call on a laptop near a mic, say), the extra copy is marked as an echo and hidden from reads. It isn't deleted. Two live copies are never treated as echoes.
+
+## Corrections
+
+People can fix a speaker or a line in the app. The fix is stored as a new record; the original turn never changes. Every read applies the newest fix and marks the turn as corrected. A correction on a turn that a scene cites makes Oz write a new version of that scene.
+
+## Reading turns
+
+- `search_turns` finds turns by words, person and time window. It returns 25 a page, over at most 31 days.
+- `get_turn_context` opens the lines around one turn: 8 before and 20 after by default.
+
+Agents should open the context before stating anything as fact. A single search hit can be a joke, a question or an idea that was dropped a minute later.

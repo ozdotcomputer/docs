@@ -1,0 +1,65 @@
+---
+title: sdk-effect
+description: The Effect HttpApi definitions of the /v1 wire. Source of the spec and the fixtures.
+sidebar:
+  badge:
+    text: Partly shipped
+    variant: success
+---
+
+import Status from "../../../components/Status.astro";
+
+`sdk-effect` is where the `/v1` contract is defined, as Effect `HttpApi` groups. The OpenAPI spec and the conformance fixtures are generated from it. Use it directly if you build on [Effect](https://effect.website), or read it as the source of truth for every other client.
+
+<Status state="shipped">
+  `@ozdotcomputer/sdk-effect@0.0.0` is on npm with the problem types and deprecation headers. The device group, `openapi/v1.json` and fixtures arrive in 1.0.0, in progress.
+</Status>
+
+```sh
+pnpm add @ozdotcomputer/sdk-effect effect
+```
+
+## In 0.0.0 today
+
+```ts
+import { ConflictProblem, PROBLEM_TYPE_BASE, V1_PROBLEMS, deprecationHeaders } from "@ozdotcomputer/sdk-effect";
+
+PROBLEM_TYPE_BASE; // "https://oz.computer/problems/"
+V1_PROBLEMS.map((P) => P.name); // every /v1 problem class, in status order
+```
+
+## In 1.0.0
+
+A typed client derived from the same definitions the runtime serves:
+
+```ts
+import { Effect } from "effect";
+import { FetchHttpClient } from "effect/http";
+import { HttpApiClient } from "effect/http-api";
+import { OzV1Api } from "@ozdotcomputer/sdk-effect";
+
+const program = Effect.gen(function* () {
+  const oz = yield* HttpApiClient.make(OzV1Api, { baseUrl: process.env.OZ_RUNTIME_URL });
+  const config = yield* oz.DeviceV1.config();
+  yield* Effect.log(`device ${config.hostname} in ${config.profile.time_zone}`);
+}).pipe(
+  Effect.catchTag("UpgradeRequiredProblem", (p) => Effect.logError(`update to ${p.minimum_version}`)),
+);
+```
+
+Each problem is a tagged error, so `Effect.catchTag` narrows on the code.
+
+## Release assets
+
+Each release attaches:
+
+| Asset | Use |
+| --- | --- |
+| `openapi.json` | The `/v1` spec, semver `1.x.y` |
+| `fixtures.tar.gz` | Request and response pairs every client must pass, including unknown fields and unknown enum values |
+
+A bot opens a PR in `sdk-ts`, `sdk-go` and these docs for every release.
+
+## Contributing
+
+Contract changes start with an issue. Commits need a DCO sign-off. [github.com/ozdotcomputer/sdk-effect](https://github.com/ozdotcomputer/sdk-effect), Apache 2.0.

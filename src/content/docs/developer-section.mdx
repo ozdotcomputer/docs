@@ -1,0 +1,43 @@
+---
+title: Developer section
+description: Devices, tokens, MCP connection details and usage for your runtime, inside the shared app.
+sidebar:
+  badge:
+    text: Planned
+    variant: note
+---
+
+import Status from "../../components/Status.astro";
+
+The developer section lives inside the same app your team uses, under **Developer**. It shows for builder runtimes, and only runtime admins can add or revoke devices.
+
+<Status state="planned" />
+
+## Devices
+
+| Column | Meaning |
+| --- | --- |
+| Name | What you called it, for example `studio` or `laptop` |
+| Last seen | Time of the last heartbeat or upload |
+| Client | The `User-Agent` it last sent, for example `pi-mic/0.3.0` or `sdk-ts/1.0.2` |
+| Status | Online, offline, revoked, or **Update needed** when a cutoff is announced for its client version |
+
+**Add device** asks for a name and returns the runtime URL and a token like `ozd_...`. The token is shown once. We store only a hash, so a lost token cannot be shown again: add the device again or rotate it.
+
+**Rotate** mints a new token for the same device and keeps the old one working until you press **Revoke old token**, so you can update the device first.
+
+**Revoke** stops the token on the next request. The device's earlier turns stay.
+
+## MCP connection
+
+The MCP URL for your runtime, and copy-paste setup for Claude, Cursor and a generic MCP client. Below it, the clients that have signed in, who signed them in, and their scope (`read` in the preview). See [MCP](/mcp/).
+
+## Usage
+
+For the current month: hours of audio received, turns stored, model spend against the included $300 credit, and the last 24 hours by device. Spend alerts go to runtime admins at $15 a day and $250 a month.
+
+| Metric | Where it comes from |
+| --- | --- |
+| Audio hours | Accepted `/v1/audio` chunks, by `duration_ms` |
+| Turns | Turns stored from audio and from `/v1/transcripts` |
+| Spend | Transcription, chat and background model calls, estimated per call |

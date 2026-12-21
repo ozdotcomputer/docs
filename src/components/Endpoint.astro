@@ -1,0 +1,20 @@
+---
+// Method and path header for a reference page, styled like a rendered OpenAPI operation.
+interface Props {
+  method: "GET" | "POST" | "PUT";
+  path: string;
+  operationId: string;
+  auth?: string;
+}
+
+const { method, path, operationId, auth = "Bearer device token" } = Astro.props;
+---
+
+<div class="oz-endpoint">
+  <span class={`oz-method oz-method-${method.toLowerCase()}`}>{method}</span>
+  <code class="oz-path">{path}</code>
+  <span class="oz-endpoint-meta">
+    <span>operationId <code>{operationId}</code></span>
+    <span>auth: {auth}</span>
+  </span>
+</div>

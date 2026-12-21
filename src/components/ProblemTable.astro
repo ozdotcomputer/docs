@@ -1,0 +1,30 @@
+---
+import { problems, retryLabel } from "../data/problems";
+---
+
+<table>
+  <thead>
+    <tr>
+      <th>Status</th>
+      <th>code</th>
+      <th>Title</th>
+      <th>Retry?</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      problems.map((p) => (
+        <tr>
+          <td>{p.status}</td>
+          <td>
+            <a href={`/problems/${p.code}/`}>
+              <code>{p.code}</code>
+            </a>
+          </td>
+          <td>{p.title}</td>
+          <td>{retryLabel[p.retry]}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

@@ -1,0 +1,33 @@
+---
+title: Claude Code
+description: Give Claude Code what your team said out loud.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="Works today." />
+
+<Steps>
+
+1. Add the server from a terminal:
+
+   ```sh
+   claude mcp add --transport http oz https://gateway.ozishome.com/mcp
+   ```
+
+   Add `--scope user` to use Oz in every project, or `--scope project` to share it with the repo through `.mcp.json`.
+
+2. Start Claude Code and run `/mcp`. Pick `oz` and choose **Authenticate**.
+
+3. Sign in with your Oz email in the browser and approve **Read what your group said**.
+
+</Steps>
+
+## Try it
+
+- "We talked through the retry logic at standup. Read what we decided and update `retries.ts` to match."
+- "What did Ines say about the migration this morning? Turn it into a checklist in the PR description."
+- "Before you start, check what the team agreed about the API shape this week."
+
+Claude Code calls Oz when a task points at something said out loud, and leaves it alone for plain code questions.

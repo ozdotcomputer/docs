@@ -1,0 +1,68 @@
+---
+title: sdk-go
+description: Go client for the /v1 wire. The same code pi-mic and our own Pis use.
+sidebar:
+  badge:
+    text: Planned
+    variant: note
+---
+
+import Status from "../../../components/Status.astro";
+
+A Go client generated from `openapi/v1.json`. Our own Pi software and `pi-mic` upload through it, so it is the most exercised client we ship.
+
+<Status state="planned" />
+
+```sh
+go get github.com/ozdotcomputer/sdk-go@latest
+```
+
+## Create a client
+
+```go
+import oz "github.com/ozdotcomputer/sdk-go"
+
+client := oz.NewClient(
+	os.Getenv("OZ_RUNTIME_URL"),
+	os.Getenv("OZ_DEVICE_TOKEN"),
+	oz.WithUserAgent("my-recorder/0.4.1"), // prepended to sdk-go/x.y.z
+	oz.WithHTTPClient(&http.Client{Timeout: 30 * time.Second}),
+	oz.WithRetry(oz.Retry{MaxAttempts: 6}),
+)
+```
+
+## Calls
+
+| Method | Endpoint |
+| --- | --- |
+| `client.Audio.Upload(ctx, r io.Reader, meta)` | [`POST /v1/audio`](/reference/audio/) |
+| `client.Transcripts.Create(ctx, chunk)` | [`POST /v1/transcripts`](/reference/transcripts/) |
+| `client.Device.Heartbeat(ctx, status)` | [`PUT /v1/device/heartbeat`](/reference/heartbeat/) |
+| `client.Device.Config(ctx)` | [`GET /v1/device/config`](/reference/config/) |
+
+## Errors
+
+Problem responses come back as `*oz.Problem`.
+
+```go
+res, err := client.Transcripts.Create(ctx, chunk)
+var p *oz.Problem
+switch {
+case errors.As(err, &p) && p.Code == oz.CodePayloadTooLarge:
+	// Split the chunk.
+case errors.As(err, &p) && p.Code == oz.CodeUpgradeRequired:
+	log.Printf("update to %s", p.MinimumVersion)
+case err != nil:
+	return err
+}
+```
+
+`oz.IsRetryable(err)` reports whether the queue should keep the chunk and try later.
+
+## Versions
+
+Go tags never move. The module follows semver: `v1.x` for the `/v1` wire.
+
+## Source
+
+[github.com/ozdotcomputer/sdk-go](https://github.com/ozdotcomputer/sdk-go), Apache 2.0. Generated code: change the spec in `sdk-effect`. Sends `User-Agent: sdk-go/1.0.0` and nothing else about you. See [What we collect](/what-we-collect/).

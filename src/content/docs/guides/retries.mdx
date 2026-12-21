@@ -1,0 +1,42 @@
+---
+title: Retries and duplicates
+description: How to retry safely, and how the runtime tells a retry from new content.
+---
+
+import Status from "../../../components/Status.astro";
+
+Mics go offline. Requests time out after the runtime already stored the chunk. The `/v1` wire is built so you can always retry without storing anything twice.
+
+<Status state="shipped">
+  Audio dedupe is live. The same rule for the typed `/v1/transcripts` body is in progress.
+</Status>
+
+## The rule
+
+Keep a chunk in your queue until the runtime answers `200`. Retry it with exactly the same content. A `200` with `duplicate: true` means the runtime already had it: drop it from the queue.
+
+## How each endpoint recognizes a repeat
+
+| Endpoint | Same chunk when | Same identity, different content |
+| --- | --- | --- |
+| `POST /v1/audio` | Same `capture_start`, `stream` and audio bytes. The runtime answers with the original `chunk_id`. | Treated as a new chunk. A different `stream` with the same start is a separate chunk. |
+| `POST /v1/transcripts` | Same `capture_start`, `stream` and body. The runtime answers with the original `chunk_id`. | [`409 conflict`](/problems/conflict/), nothing stored |
+
+There are no idempotency headers. `capture_start` and `stream` name the chunk, so keep the exact body you sent in your queue and resend it unchanged. A new `capture_start` on retry stores it twice; edited turns get `409`.
+
+The two endpoints differ on purpose. Audio is raw input that the runtime stores and transcribes later, so two different recordings with the same start are both kept. A transcript is written straight in as the final record, so the runtime refuses a second, different version of it.
+
+## What to retry
+
+| Answer | Retry? |
+| --- | --- |
+| Network error, timeout | Yes, with backoff |
+| `200`, `duplicate: true` | Done. Drop it from the queue. |
+| `400`, `401`, `403`, `404`, `409`, `413`, `415` | No. Fix the request or the credential. Keep `413` and `415` chunks aside for inspection rather than retrying forever. |
+| `426` | No. Update the client. See [Versioning](/reference/versioning/). |
+| `429`, `503` | Yes, after `Retry-After` seconds |
+| `500`, `502` | Yes, with backoff |
+
+Back off exponentially from 1 second to about 5 minutes, with jitter. Send oldest first. The runtime places each chunk by its own start time, so a late chunk still lands at the right point in the day.
+
+The SDKs do this for you. `sdk-ts` and `sdk-go` retry network errors, `429`, `5xx` and `Retry-After`, and never retry `4xx`.

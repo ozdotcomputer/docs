@@ -1,0 +1,80 @@
+---
+// One page per problem code, because every `/v1` problem's `type` URI points here.
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import { Code } from "@astrojs/starlight/components";
+import { inline } from "../../data/inline";
+import { type Problem, problems, retryLabel } from "../../data/problems";
+
+export function getStaticPaths() {
+  return problems.map((problem) => ({ params: { code: problem.code }, props: { problem } }));
+}
+
+interface Props {
+  problem: Problem;
+}
+
+const { problem } = Astro.props;
+
+const example: Record<string, unknown> = {
+  type: `https://oz.computer/problems/${problem.code}`,
+  title: problem.title,
+  status: problem.status,
+  code: problem.code,
+};
+if (problem.code === "invalid_request") example.errors = [{ path: ["turns", 0, "end_ms"] }];
+if (problem.code === "upgrade_required") example.minimum_version = "1.4.2";
+if (problem.retry === "after") example.retry_after = 30;
+---
+
+<StarlightPage
+  frontmatter={{
+    title: `${problem.status} ${problem.code}`,
+    description: problem.title,
+  }}
+  headings={[
+    { depth: 2, slug: "when", text: "When you get it" },
+    { depth: 2, slug: "what-to-do", text: "What to do" },
+    { depth: 2, slug: "body", text: "Body" },
+  ]}
+>
+  <p><strong>{problem.title}</strong></p>
+
+  <h2 id="when">When you get it</h2>
+  <p set:html={inline(problem.when)} />
+
+  <h2 id="what-to-do">What to do</h2>
+  <p set:html={inline(problem.fix)} />
+  <p>Safe to retry: {retryLabel[problem.retry]}</p>
+
+  <h2 id="body">Body</h2>
+  <Code
+    lang="http"
+    code={`HTTP/1.1 ${problem.status}\nContent-Type: application/problem+json${problem.retry === "after" ? "\nRetry-After: 30" : ""}\n\n${JSON.stringify(example, null, 2)}`}
+  />
+  {
+    problem.extra.length > 0 && (
+      <table>
+        <thead>
+          <tr>
+            <th>Member</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          {problem.extra.map((m) => (
+            <tr>
+              <td>
+                <code>{m.name}</code>
+              </td>
+              <td set:html={inline(m.about)} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+  <p>
+    Branch on <code>code</code> (or <code>type</code>), never on <code>title</code> or <code>detail</code>.{" "}
+    See <a href="/reference/errors/">Errors</a> for the full list.
+  </p>
+</StarlightPage>

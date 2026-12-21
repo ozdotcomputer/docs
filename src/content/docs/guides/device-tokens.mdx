@@ -1,0 +1,54 @@
+---
+title: Device tokens
+description: How a device authenticates to your runtime, and how to rotate and revoke its token.
+sidebar:
+  badge:
+    text: Planned
+    variant: note
+---
+
+import Status from "../../../components/Status.astro";
+
+Every `/v1` request carries one header:
+
+```http
+Authorization: Bearer ozd_EXAMPLE_TOKEN_DO_NOT_USE_0000000000000000
+```
+
+<Status state="planned">
+  Bearer auth on `/v1` is shipped, using the device secrets our operators mint today. Runtime-owned `ozd_` tokens that you mint yourself are planned.
+</Status>
+
+## What a token is
+
+- **One token, one device, one runtime.** The host you call names the runtime. The token names the device. There is no runtime id or device id on the wire. A token sent to another runtime gets [`401 unauthorized`](/problems/unauthorized/).
+- **Opaque.** Do not parse it. The `ozd_` prefix is there so GitHub secret scanning and gitleaks can spot a leaked token.
+- **Shown once.** The runtime keeps only a hash.
+- **No expiry.** A token works until you revoke it.
+- **Admins only.** Only runtime admins can add, rotate or revoke devices.
+
+## Where to keep it
+
+On a Pi, `pi-mic configure` writes it to `/etc/pi-mic/config.toml`, readable by root and the `pi-mic` user only. In your own code, read it from the environment:
+
+```sh
+export OZ_DEVICE_TOKEN="ozd_EXAMPLE_TOKEN_DO_NOT_USE_0000000000000000"
+```
+
+Never put a token in a browser bundle or a mobile app. Anyone who has it can write turns into your runtime as that device.
+
+## Rotate
+
+1. In **Developer**, **Devices**, open the device and press **Rotate**. Copy the new token.
+2. Deploy the new token to the device.
+3. Check the device's **Last seen** moves, then press **Revoke old token**.
+
+Both tokens work between steps 1 and 3.
+
+## Revoke
+
+Press **Revoke**. The next request with that token gets `401`. Turns the device already sent stay in the runtime.
+
+## If a token leaks
+
+Revoke it first, then add the device again. GitHub secret scanning reports `ozd_` tokens pushed to public repos.

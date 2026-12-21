@@ -1,0 +1,23 @@
+---
+// The audio-to-memory pipeline as a horizontal row of stages (wraps to a column on narrow screens).
+interface Stage {
+  name: string;
+  what: string;
+  href?: string;
+}
+
+interface Props {
+  stages: Stage[];
+}
+
+const { stages } = Astro.props;
+---
+
+<ol class="oz-pipeline not-content">
+  {stages.map((s) => (
+    <li>
+      {s.href ? <a href={s.href}><b>{s.name}</b></a> : <b>{s.name}</b>}
+      <span>{s.what}</span>
+    </li>
+  ))}
+</ol>

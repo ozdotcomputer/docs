@@ -1,0 +1,301 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Starlight theme mapped onto the oz.computer landing palette.
+   Starlight's scale runs white (strongest text) to black (page background),
+   so dark mode uses bone for text and ink for surfaces, and light mode flips it. */
+:root {
+  --sl-font: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
+  --sl-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --sl-color-white: oklch(0.985 0.01 85);
+  --sl-color-gray-1: oklch(0.93 0.018 85);
+  --sl-color-gray-2: oklch(0.86 0.022 85);
+  --sl-color-gray-3: oklch(0.66 0.016 60);
+  --sl-color-gray-4: oklch(0.44 0.02 60);
+  --sl-color-gray-5: oklch(0.3 0.02 50);
+  --sl-color-gray-6: oklch(0.22 0.018 50);
+  --sl-color-gray-7: oklch(0.2 0.017 50);
+  --sl-color-black: oklch(0.19 0.016 50);
+
+  --sl-color-accent-low: oklch(0.26 0.055 250);
+  --sl-color-accent: oklch(0.72 0.06 250);
+  --sl-color-accent-high: oklch(0.92 0.025 250);
+
+  --sl-color-bg-nav: oklch(0.19 0.016 50);
+  --sl-color-bg-sidebar: oklch(0.19 0.016 50);
+  --sl-color-hairline-light: oklch(0.26 0.02 50);
+  --sl-color-hairline: oklch(0.26 0.02 50);
+  --sl-color-hairline-shade: oklch(0.15 0.014 50);
+  --oz-warm: oklch(0.8 0.08 55);
+}
+
+:root[data-theme="light"] {
+  --sl-color-white: oklch(0.19 0.016 50);
+  --sl-color-gray-1: oklch(0.22 0.018 50);
+  --sl-color-gray-2: oklch(0.3 0.02 50);
+  --sl-color-gray-3: oklch(0.44 0.02 60);
+  --sl-color-gray-4: oklch(0.54 0.018 60);
+  --sl-color-gray-5: oklch(0.86 0.022 85);
+  --sl-color-gray-6: oklch(0.93 0.018 85);
+  --sl-color-gray-7: oklch(0.965 0.014 85);
+  --sl-color-black: oklch(0.985 0.01 85);
+
+  --sl-color-accent-low: oklch(0.92 0.025 250);
+  --sl-color-accent: oklch(0.43 0.09 250);
+  --sl-color-accent-high: oklch(0.26 0.055 250);
+
+  --sl-color-bg-nav: oklch(0.985 0.01 85);
+  --sl-color-bg-sidebar: oklch(0.985 0.01 85);
+  --sl-color-hairline-light: oklch(0.86 0.022 85);
+  --sl-color-hairline: oklch(0.86 0.022 85);
+  --sl-color-hairline-shade: oklch(0.76 0.024 85);
+  --oz-warm: oklch(0.65 0.12 50);
+}
+
+/* Header brand matches the landing's mono wordmark. */
+.site-title {
+  font: 600 0.95rem var(--sl-font-mono);
+  color: var(--sl-color-white);
+  gap: 10px;
+}
+.site-title img { height: 24px; width: 24px; }
+
+/* Serif headings, as on the landing. */
+.sl-markdown-content :is(h1, h2, h3),
+h1#_top {
+  font-family: "Newsreader Variable", Newsreader, Georgia, serif;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+h1#_top { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.08; }
+
+/* Sidebar group labels in the landing's mono eyebrow style. */
+.sidebar-content .group-label .large {
+  font: 500 0.75rem var(--sl-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sl-color-gray-3);
+}
+.sidebar-content a[aria-current="page"] {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-accent-high);
+}
+
+/* Tables and inline code pick up the landing's hairlines and radius. */
+.sl-markdown-content table { border-radius: 12px; overflow: hidden; }
+.sl-markdown-content :not(pre) > code {
+  background: var(--sl-color-gray-6);
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 6px;
+  padding: 0.1em 0.35em;
+}
+
+/* Asides share the status callout's shape: hairline border all round, no side stripe. */
+.starlight-aside {
+  border: 1px solid color-mix(in oklch, var(--sl-color-asides-border) 55%, transparent);
+  border-radius: 12px;
+  padding: 0.9rem 1.1rem;
+}
+/* Draft asides use the warm accent instead of Starlight's orange. */
+.starlight-aside--caution {
+  --sl-color-asides-text-accent: var(--oz-warm);
+  --sl-color-asides-border: var(--oz-warm);
+  background: color-mix(in oklch, var(--oz-warm) 9%, transparent);
+}
+.starlight-aside--note {
+  --sl-color-asides-text-accent: var(--sl-color-accent);
+  --sl-color-asides-border: var(--sl-color-accent);
+  background: color-mix(in oklch, var(--sl-color-accent) 8%, transparent);
+}
+
+.sl-markdown-content a { text-underline-offset: 3px; }
+
+/* The Shiki theme paints its own background; use the landing terminal's ink instead. */
+.expressive-code .frame pre {
+  background: oklch(0.19 0.016 50);
+}
+
+/* Status callout: how real a page is (src/components/Status.astro). */
+:root {
+  --oz-shipped: oklch(0.74 0.11 150);
+  --oz-building: var(--oz-warm);
+  --oz-planned: var(--sl-color-accent);
+}
+:root[data-theme="light"] { --oz-shipped: oklch(0.5 0.12 150); }
+.oz-status {
+  --oz-c: var(--oz-planned);
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  margin-block: 1.25rem;
+  padding: 0.8rem 1rem;
+  border: 1px solid color-mix(in oklch, var(--oz-c) 55%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklch, var(--oz-c) 9%, transparent);
+}
+.oz-status-shipped { --oz-c: var(--oz-shipped); }
+.oz-status-building { --oz-c: var(--oz-building); }
+.oz-status-pill,
+.oz-state {
+  font: 600 0.72rem var(--sl-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--oz-c, var(--sl-color-white));
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0.15rem 0.55rem;
+}
+.oz-status-pill { margin-top: 0.15rem; }
+.oz-status-body > :first-child { margin-top: 0; }
+.oz-status-body p { margin: 0.25rem 0 0; }
+.oz-state-shipped { --oz-c: var(--oz-shipped); }
+.oz-state-building { --oz-c: var(--oz-building); }
+.oz-state-planned { --oz-c: var(--oz-planned); }
+
+/* Rendered-operation header on reference pages (src/components/Endpoint.astro). */
+.oz-endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.8rem;
+  margin-block: 1rem 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: 12px;
+  background: var(--sl-color-gray-7);
+}
+.sl-markdown-content .oz-endpoint .oz-path {
+  font-size: 1rem;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.oz-method {
+  font: 700 0.75rem var(--sl-font-mono);
+  border-radius: 6px;
+  padding: 0.2rem 0.5rem;
+  color: var(--sl-color-black);
+  background: var(--sl-color-accent);
+}
+.oz-method-post { background: var(--oz-shipped); }
+.oz-method-put { background: var(--oz-warm); }
+.oz-endpoint-meta {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: var(--sl-color-gray-3);
+}
+
+/* Sidebar badges speak the status pills' language: outlined, mono, in the status hues. */
+.sidebar-content .sl-badge {
+  --oz-c: var(--sl-color-gray-3);
+  font: 600 0.6rem/1.4 var(--sl-font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--oz-c);
+  background: transparent;
+  border: 1px solid color-mix(in oklch, var(--oz-c) 70%, transparent);
+  border-radius: 999px;
+  padding: 0.05rem 0.45rem;
+  margin-inline-start: 0.35rem;
+  white-space: nowrap;
+}
+.sidebar-content .sl-badge.note { --oz-c: var(--oz-planned); }
+.sidebar-content .sl-badge.caution { --oz-c: var(--oz-building); }
+.sidebar-content .sl-badge.success { --oz-c: var(--oz-shipped); }
+.sidebar-content a[aria-current="page"] > .sl-badge { border-color: currentColor; }
+
+/* Code inside a heading reads as part of the heading, not as a chip. */
+.sl-markdown-content :is(h2, h3, h4) code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 0.82em;
+}
+
+/* Reference tables: numbers align, field names never break mid-token,
+   and on narrow screens the table scrolls instead of crushing its columns. */
+.sl-markdown-content table { font-variant-numeric: tabular-nums; }
+.sl-markdown-content td:first-child > code,
+.sl-markdown-content td:first-child > a > code { white-space: nowrap; }
+@media (max-width: 50rem) {
+  .sl-markdown-content table {
+    display: block;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .sl-markdown-content :is(td, th) { padding-inline: 0.5rem; }
+  .sl-markdown-content :is(td, th):last-child { min-width: 13rem; }
+  .oz-endpoint-meta { margin-left: 0; flex-basis: 100%; flex-wrap: wrap; gap: 0.25rem 1rem; }
+}
+
+::selection {
+  background: color-mix(in oklch, var(--sl-color-accent) 35%, transparent);
+  color: var(--sl-color-white);
+}
+
+/* Concepts: pipeline row. Each stage is a card; the arrow sits in the gap. */
+.oz-pipeline {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.25rem;
+  counter-reset: stage;
+}
+.oz-pipeline li {
+  position: relative;
+  counter-increment: stage;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 12px;
+  padding: 0.75rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  font-size: var(--sl-text-sm);
+  line-height: 1.45;
+}
+.oz-pipeline li::before {
+  content: counter(stage, decimal-leading-zero);
+  font-family: var(--sl-font-mono);
+  font-size: var(--sl-text-xs);
+  color: var(--oz-warm);
+}
+.oz-pipeline li:not(:last-child)::after {
+  content: "→";
+  position: absolute;
+  right: -1.05rem;
+  top: 50%;
+  translate: 0 -50%;
+  color: var(--sl-color-gray-3);
+}
+.oz-pipeline li:nth-child(3n)::after {
+  content: none;
+}
+.oz-pipeline b {
+  color: var(--sl-color-white);
+  font-weight: 600;
+}
+.oz-pipeline a {
+  text-decoration: none;
+}
+.oz-pipeline a:hover b {
+  text-decoration: underline;
+}
+.oz-pipeline span {
+  color: var(--sl-color-gray-2);
+}
+@media (max-width: 50rem) {
+  .oz-pipeline {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+  }
+  .oz-pipeline li:not(:last-child)::after {
+    content: none;
+  }
+}

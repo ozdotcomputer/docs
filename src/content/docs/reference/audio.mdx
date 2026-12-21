@@ -1,0 +1,90 @@
+---
+title: Upload audio
+description: POST /v1/audio. Store one chunk of audio and transcribe it in the background.
+---
+
+import Endpoint from "../../../components/Endpoint.astro";
+import Status from "../../../components/Status.astro";
+
+<Endpoint method="POST" path="/v1/audio" operationId="DeviceV1.audio" />
+
+Stores one chunk of audio and schedules transcription. The answer comes back as soon as the chunk is stored; turns show later.
+
+<Status state="shipped" />
+
+## Request
+
+`Content-Type: multipart/form-data` with exactly two parts.
+
+| Part | Type | Required | Description |
+| --- | --- | --- | --- |
+| `audio` | file | yes | The audio. The part's own `Content-Type` is one of `audio/ogg`, `audio/opus`, `audio/wav`, `audio/mpeg`. At most 14,000,000 bytes. |
+| `meta` | JSON string, [`AudioMeta`](#audiometa) | yes | What the audio is and when it was captured |
+
+### AudioMeta
+
+| Field | Type | Required | Description |
+| --- | --- | --- | --- |
+| `content_sha256` | string | yes | Lowercase hex SHA-256 of the `audio` part |
+| `capture_start` | [`CaptureStart`](#capturestart) | yes | When recording began |
+| `duration_ms` | number | yes | Length of the audio. Never range-checked: a bad value does not reject the upload |
+| `clock_synced` | boolean | yes | `false` when the device clock was not synced at capture |
+| `stream` | string | no | Which channel this is. Missing means the primary stream. The same start on another stream is a separate chunk |
+| `device_ref` | string | no | Your own name for the file, for support. Never used as a key |
+
+### CaptureStart
+
+One of:
+
+| `kind` | `at` | `time_zone` |
+| --- | --- | --- |
+| `instant` | RFC 3339 with an offset or `Z` | IANA zone, optional |
+| `local` | Wall time with no offset | IANA zone, required |
+
+```json
+{ "kind": "instant", "at": "2027-01-14T18:02:11-05:00", "time_zone": "America/New_York" }
+{ "kind": "local", "at": "2027-01-14T18:02:11", "time_zone": "America/New_York" }
+```
+
+## Example
+
+```sh
+curl -s -X POST "$OZ_RUNTIME_URL/v1/audio" \
+  -H "Authorization: Bearer $OZ_DEVICE_TOKEN" \
+  -H "User-Agent: my-recorder/0.4.1" \
+  -F "audio=@clip.ogg;type=audio/ogg" \
+  -F "meta=$(jq -nc --arg sha "$(sha256sum clip.ogg | cut -d' ' -f1)" '{
+        content_sha256: $sha,
+        capture_start: { kind: "instant", at: "2027-01-14T18:02:11-05:00" },
+        duration_ms: 18200,
+        clock_synced: true
+      }');type=application/json"
+```
+
+## Responses
+
+### 200 `AudioUploaded`
+
+```json
+{ "chunk_id": "chk_01JHQ7Z3V8M2X0EXAMPLE", "duplicate": false }
+```
+
+| Field | Type | Description |
+| --- | --- | --- |
+| `chunk_id` | string | The runtime's id for this chunk |
+| `duplicate` | boolean | `true` when the runtime already had this chunk. `chunk_id` is then the original's. |
+
+### Errors
+
+All `application/problem+json`. See [Errors](/reference/errors/).
+
+| Status | `code` | Typical cause here |
+| --- | --- | --- |
+| 400 | [`invalid_request`](/problems/invalid_request/) | Missing part, bad `meta` JSON, `content_sha256` does not match |
+| 401 | [`unauthorized`](/problems/unauthorized/) | Missing or revoked token |
+| 403 | [`forbidden`](/problems/forbidden/) | Token valid, upload not allowed right now |
+| 413 | [`payload_too_large`](/problems/payload_too_large/) | `audio` over 14,000,000 bytes |
+| 415 | [`unsupported_media_type`](/problems/unsupported_media_type/) | Unsupported type, or bytes that do not match it |
+| 426 | [`upgrade_required`](/problems/upgrade_required/) | Client version past an announced cutoff |
+| 429, 503 | [`rate_limited`](/problems/rate_limited/), [`unavailable`](/problems/unavailable/) | Retry after `Retry-After` |
+| 500, 502 | [`internal`](/problems/internal/), [`bad_gateway`](/problems/bad_gateway/) | Retry with backoff |

@@ -1,0 +1,57 @@
+---
+title: Errors
+description: Every /v1 error is RFC 9457 problem+json with a stable code.
+---
+
+import ProblemTable from "../../../components/ProblemTable.astro";
+import Status from "../../../components/Status.astro";
+
+Every `/v1` error has `Content-Type: application/problem+json` and this shape:
+
+```json
+{
+  "type": "https://oz.computer/problems/payload_too_large",
+  "title": "The request body is too large.",
+  "status": 413,
+  "code": "payload_too_large"
+}
+```
+
+<Status state="shipped" />
+
+| Member | Always | Description |
+| --- | --- | --- |
+| `type` | yes | `https://oz.computer/problems/<code>`. Open it for what to do. |
+| `title` | yes | Fixed per code. For people, not for branching |
+| `status` | yes | The HTTP status |
+| `code` | yes | Stable, snake_case. **Branch on this.** |
+| `detail` | no | Safe public text about this occurrence, when the runtime has some. Never set on `internal` |
+| extra members | no | Per code, for example `errors`, `retry_after`, `minimum_version` |
+
+Codes and titles never change within v1. New codes may be added: treat an unknown `code` by its `status` class.
+
+## Codes
+
+<ProblemTable />
+
+## In the SDKs
+
+```ts title="sdk-ts"
+import { OzProblem } from "@ozdotcomputer/sdk-ts";
+
+try {
+  await oz.transcripts.create(chunk);
+} catch (err) {
+  if (err instanceof OzProblem && err.code === "payload_too_large") {
+    // Split the chunk and send the halves.
+  }
+  throw err;
+}
+```
+
+```go title="sdk-go"
+var p *oz.Problem
+if errors.As(err, &p) && p.Code == oz.CodePayloadTooLarge {
+	// Split the chunk and send the halves.
+}
+```

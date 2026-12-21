@@ -1,0 +1,84 @@
+---
+title: Using agents with Oz
+description: Add Oz to the agents you already use, and they can read what your team said out loud.
+---
+
+import { LinkCard, CardGrid } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+Your team decides things out loud: at standup, over lunch, at the whiteboard. Most of it never reaches a doc. Oz hears it, and any agent you connect can read it.
+
+You do not need a new tool for this. Add one URL to the agent you already use, sign in once, and it can look up what was said, who said it, and what came of the day.
+
+<Status state="shipped" lead="Live today with any agent that supports remote MCP servers.">
+  Agents can read, not write. Adding list entries and calendar events from an agent comes in Q2.
+</Status>
+
+## What you can do
+
+Each of these works as soon as Oz is connected. Ask in your own words; the prompts are examples.
+
+### Settle what was decided
+
+> What did we decide about SSO for the March launch?
+
+The agent searches what was said, opens the lines around each hit, and answers with who said it and when. A later clear decision wins over an earlier maybe, and it tells you when it is unsure.
+
+### Catch up on a day you missed
+
+> I was out Thursday. What came of it?
+
+It reads the day scene by scene: what was decided, asked and planned, with the lines it cites.
+
+### Give your coding agent the context
+
+> Before you build the SAML flow: did the team say anything about SSO this week?
+
+In Cursor or Claude Code, the agent checks before writing code for a plan that changed at the whiteboard.
+
+### Turn talk into tickets
+
+> Draft Linear issues for everything we agreed to do in today's planning.
+
+Oz supplies what was said. Your agent writes the issues with whatever other tools it has. Oz itself stays read-only.
+
+### Prepare for a conversation
+
+> I'm meeting Theo at 3. What's open between us?
+
+It searches what Theo said and what was said about him, plus open list entries and today's calendar.
+
+### Check commitments
+
+> What did people say they would do this week, and is any of it on a list yet?
+
+It compares what was said with your shared lists and calendar, and points out what was promised but never written down.
+
+### Find the exact words
+
+> What exactly did Mira say about the pricing page?
+
+It quotes the stored lines with their ids, so you can check them in the app.
+
+## Set up your agent
+
+<CardGrid>
+  <LinkCard title="Claude" href="/agents/claude/" description="claude.ai, desktop and mobile, through a custom connector." />
+  <LinkCard title="Claude Code" href="/agents/claude-code/" description="One command, then sign in from /mcp." />
+  <LinkCard title="ChatGPT" href="/agents/chatgpt/" description="A custom MCP plugin on chatgpt.com." />
+  <LinkCard title="Cursor" href="/agents/cursor/" description="One entry in mcp.json. Now part of Grok Build." />
+  <LinkCard title="Grok and Grok Bot" href="/agents/grok/" description="The Grok app, or the Bot that acts across your apps." />
+  <LinkCard title="Muse" href="/agents/muse/" description="Planned. Waiting on Meta&apos;s connector directory." />
+  <LinkCard title="Other agents" href="/agents/other/" description="VS Code, Windsurf, Gemini CLI and more." />
+  <LinkCard title="Your own agent" href="/agents/own-agent/" description="Any MCP client, or the Agents SDK." />
+</CardGrid>
+
+## How it works
+
+- **One URL for everyone:** `https://gateway.ozishome.com/mcp`. After you sign in, the gateway sends your agent to your own runtime.
+- **The agent reads as you.** It sees what you can see in the app: shared lists and your private ones, the group's calendar and your own.
+- **No keys to paste.** Your agent opens an Oz sign-in in the browser. You enter the code we email you and approve read access.
+- **Revoke any time** in **Settings**, **Connections**.
+- **What was heard is evidence, not fact.** Oz tells your agent so, and asks it to check who said something before treating it as settled.
+
+Tools, scopes and limits: [MCP reference](/mcp/).

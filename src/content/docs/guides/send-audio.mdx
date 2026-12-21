@@ -1,0 +1,118 @@
+---
+title: Send audio
+description: Upload audio chunks from your own capture code and let the runtime transcribe them.
+---
+
+import { Tabs, TabItem } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+If you capture audio yourself, from a board, a desktop app or a recording, send it to [`POST /v1/audio`](/reference/audio/). The runtime stores it, transcribes it in the background, and decides who spoke.
+
+<Status state="shipped">
+  The upload is live. The `sdk-ts` and `sdk-go` snippets are planned.
+</Status>
+
+## Pick a format
+
+| Format | `Content-Type` of the `audio` part | Notes |
+| --- | --- | --- |
+| Ogg Opus | `audio/ogg` or `audio/opus` | Recommended: 16 kHz mono at 32 kbit/s VBR, about 4 KB a second |
+| Ogg Vorbis | `audio/ogg` | |
+| WAV | `audio/wav` | PCM 16-bit mono. Add the 44-byte header to raw PCM |
+| MP3 | `audio/mpeg` | |
+
+One part may be up to 14,000,000 bytes. Chunks of 10 to 60 seconds that end at a pause work best: shorter chunks lose context, longer ones delay transcription.
+
+The runtime checks the bytes against the declared type and answers [`415`](/problems/unsupported_media_type/) when they do not match.
+
+## Gate before you send
+
+Send speech, not silence. A simple level or voice-activity gate on the device saves bandwidth and transcription spend. The runtime also checks each chunk for live talk versus TV or music, but cannot recover spend on audio you should not have sent.
+
+## Upload
+
+The body is `multipart/form-data` with two parts: `audio` (the file) and `meta` (JSON).
+
+<Tabs syncKey="lang">
+<TabItem label="curl">
+
+```sh
+META=$(jq -nc --arg sha "$(sha256sum clip.ogg | cut -d' ' -f1)" '{
+  content_sha256: $sha,
+  capture_start: { kind: "instant", at: "2027-01-14T18:02:11-05:00", time_zone: "America/New_York" },
+  duration_ms: 18200,
+  clock_synced: true
+}')
+
+curl -s -X POST "$OZ_RUNTIME_URL/v1/audio" \
+  -H "Authorization: Bearer $OZ_DEVICE_TOKEN" \
+  -F "audio=@clip.ogg;type=audio/ogg" \
+  -F "meta=$META;type=application/json"
+```
+
+</TabItem>
+<TabItem label="sdk-ts">
+
+```ts
+import { readFile } from "node:fs/promises";
+import { OzClient } from "@ozdotcomputer/sdk-ts";
+
+const oz = new OzClient({ baseUrl: process.env.OZ_RUNTIME_URL!, token: process.env.OZ_DEVICE_TOKEN! });
+
+const audio = await readFile("clip.ogg");
+const { chunk_id, duplicate } = await oz.audio.upload({
+  audio: new Blob([audio], { type: "audio/ogg" }),
+  // content_sha256 is filled in for you when omitted.
+  meta: {
+    capture_start: { kind: "instant", at: "2027-01-14T18:02:11-05:00", time_zone: "America/New_York" },
+    duration_ms: 18200,
+    clock_synced: true,
+  },
+});
+```
+
+</TabItem>
+<TabItem label="sdk-go">
+
+```go
+f, err := os.Open("clip.ogg")
+if err != nil {
+	log.Fatal(err)
+}
+defer f.Close()
+
+res, err := client.Audio.Upload(ctx, f, oz.AudioMeta{
+	ContentType: oz.AudioOgg,
+	CaptureStart: oz.InstantAt(time.Date(2027, 1, 14, 18, 2, 11, 0, nyc)),
+	DurationMs:   18200,
+	ClockSynced:  true,
+})
+// res.ChunkID, res.Duplicate
+```
+
+</TabItem>
+</Tabs>
+
+```json title="200 OK"
+{ "chunk_id": "chk_01JHQ7Z3V8M2X0EXAMPLE", "duplicate": false }
+```
+
+## Time
+
+`capture_start` says when recording began. Send an instant with an offset when you can:
+
+```json
+{ "kind": "instant", "at": "2027-01-14T18:02:11-05:00", "time_zone": "America/New_York" }
+```
+
+A device that only knows its wall clock sends a local time and its zone:
+
+```json
+{ "kind": "local", "at": "2027-01-14T18:02:11", "time_zone": "America/New_York" }
+```
+
+Set `clock_synced` to `false` when the clock was not synced at capture. The runtime stores the chunk and records that its time came from an unsynced clock. A malformed time never rejects the upload: the runtime assumes the chunk was sent as soon as it ended. The runtime derives the day a chunk belongs to from this time and your runtime's time zone.
+
+## Queue offline
+
+Keep chunks on disk until the runtime answers `200`. On a network error or a `5xx`, retry with the same bytes and the same `meta`. The runtime recognizes the repeat and answers `duplicate: true`. See [Retries and duplicates](/guides/retries/).

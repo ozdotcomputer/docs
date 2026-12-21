@@ -1,0 +1,61 @@
+---
+title: Your own agent
+description: Connect any MCP client, or an agent you build, to Oz.
+---
+
+import Status from "../../../components/Status.astro";
+
+Any MCP client that speaks Streamable HTTP and the MCP authorization spec can use Oz. That covers agents you build with an MCP SDK and most agent frameworks.
+
+<Status state="shipped" lead="Live today." />
+
+## What your client needs
+
+| | |
+| --- | --- |
+| URL | `https://gateway.ozishome.com/mcp` |
+| Transport | Streamable HTTP |
+| Auth | OAuth 2.1, authorization code with PKCE, dynamic client registration |
+| Scope | `read` |
+
+An unauthenticated request gets `401` with a `WWW-Authenticate` header that points at the protected resource metadata. From there your client finds the authorization server, registers itself, and sends the person to sign in in a browser. Tokens act as the person who signed in.
+
+## TypeScript
+
+```ts
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
+
+const transport = new StreamableHTTPClientTransport(new URL("https://gateway.ozishome.com/mcp"), {
+  authProvider: myOAuthProvider, // your OAuthClientProvider: stores tokens, opens the browser
+});
+const client = new Client({ name: "kestrel-standup-bot", version: "0.1.0" });
+await client.connect(transport);
+
+const day = await client.callTool({ name: "read_day", arguments: { day: "2027-01-14" } });
+```
+
+## OpenAI Responses API and Agents SDK
+
+Pass Oz as a remote MCP tool. Your app gets the OAuth token itself first; there is no sign-in prompt in this path.
+
+```json
+{
+  "type": "mcp",
+  "server_label": "oz",
+  "server_url": "https://gateway.ozishome.com/mcp",
+  "authorization": "<access token>"
+}
+```
+
+In the Agents SDK, use `MCPServerStreamableHttp` or `HostedMCPTool` with the same URL and token.
+
+## Keep Oz's instructions
+
+On connect, the server sends instructions: what was heard is evidence, not fact; check who said something and read the lines around it; a later clear decision wins over an earlier tentative one. Put them in your agent's system prompt. Agents that skip them answer from a single search hit and get plans wrong.
+
+## Bots that act for a group
+
+A bot that posts a daily summary to a channel still signs in as one person and sees what that person sees. Use an account whose view fits the channel. Shared service accounts are not in the preview.
+
+Tools and limits: [MCP reference](/mcp/).

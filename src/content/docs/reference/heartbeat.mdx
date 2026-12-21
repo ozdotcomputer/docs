@@ -1,0 +1,74 @@
+---
+title: Heartbeat
+description: PUT /v1/device/heartbeat. Tell the runtime the device is alive, with optional status.
+sidebar:
+  badge:
+    text: Shape in review
+    variant: caution
+---
+
+import Endpoint from "../../../components/Endpoint.astro";
+import Status from "../../../components/Status.astro";
+
+<Endpoint method="PUT" path="/v1/device/heartbeat" operationId="DeviceV1.heartbeat" />
+
+Marks the device as seen and records its status. Send it every 60 seconds or so, even when nobody is talking, so the developer section can tell a quiet room from a dead mic.
+
+<Status state="planned">
+  The route is live, but its body is still shaped around our Pi (watchdog stages, OTA file and binary versions). This page shows a proposed device-neutral body that any mic, board or desktop app can fill in. Pi-only details move into `extra`.
+</Status>
+
+## Request
+
+`Content-Type: application/json`. Every field and group is optional. An omitted one keeps its last value, so `{}` is a valid heartbeat. Send what your device knows and nothing else.
+
+| Group | Field | Type | Description |
+| --- | --- | --- | --- |
+| `capture` | `muted` | boolean | Someone muted the mic on purpose |
+| | `mic_present` | boolean | A capture device is attached and readable |
+| | `last_capture_age_s` | number | Seconds since audio or text was last captured |
+| `clock` | `synced` | boolean | The clock is synced (NTP, the OS, a phone) |
+| | `offset_ms` | number | Last measured offset |
+| | `sync_age_s` | number | Seconds since the last sync |
+| | `time_zone` | string | The device's IANA zone |
+| `queue` | `unsent_chunks` | integer | Chunks waiting to upload |
+| | `oldest_unsent_age_s` | number | Age of the oldest one |
+| | `free_bytes` | integer | Space left for the queue |
+| | `keep_hours` | number | How long unsent chunks are kept before the device deletes them |
+| | `deleted_chunks` | integer | Unsent chunks deleted since the last heartbeat. The developer section warns when this is above 0 |
+| `components` | | `{ name, version }[]` | Versions of parts other than the client itself, for example firmware. The client's own version is in `User-Agent` |
+| `extra` | | object | Anything device-specific. Stored and shown as is in the developer section, never used for logic. At most 4 KB |
+
+A value the runtime cannot read is dropped, not rejected, so a bad field never turns into a failed heartbeat.
+
+## Example
+
+```sh
+curl -s -X PUT "$OZ_RUNTIME_URL/v1/device/heartbeat" \
+  -H "Authorization: Bearer $OZ_DEVICE_TOKEN" \
+  -H "User-Agent: pi-mic/0.3.0" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "capture": { "muted": false, "mic_present": true, "last_capture_age_s": 41 },
+    "clock": { "synced": true, "offset_ms": 4, "time_zone": "America/New_York" },
+    "queue": { "unsent_chunks": 0, "free_bytes": 21474836480, "keep_hours": 72 },
+    "components": [{ "name": "xvf3800-firmware", "version": "2.0.6" }],
+    "extra": { "watchdog_stage": 0 }
+  }'
+```
+
+## Responses
+
+### 200 `HeartbeatAccepted`
+
+```json
+{ "device_id": "dev_7c1e2a90EXAMPLE", "hostname": "studio", "last_seen_at": "2027-01-14T23:02:40.118Z" }
+```
+
+### Errors
+
+`400 invalid_request` for a body that is not JSON. `401`, `403`, `426`, `429` and `5xx` as on every route. See [Errors](/reference/errors/).
+
+## Today's body
+
+The live route takes these top-level fields: `muted`, `mic_present`, `disk_used_pct`, `disk_free_gb`, `last_chunk_age_s`, `clock_synced`, `clock_offset_ms`, `clock_sync_age_s`, `tz`, `running`, `watchdog` and `audio_retention`. They map onto the groups above, except `running` (Pi update files and binaries) and `watchdog`, which become `extra` or go away.

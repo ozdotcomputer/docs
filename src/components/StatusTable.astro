@@ -1,0 +1,28 @@
+---
+import { pieces, stateLabel } from "../data/status";
+---
+
+<table class="oz-status-table">
+  <thead>
+    <tr>
+      <th>Piece</th>
+      <th>State</th>
+      <th>Notes</th>
+    </tr>
+  </thead>
+  <tbody>
+    {
+      pieces.map((p) => (
+        <tr>
+          <td>
+            <a href={p.href}>{p.name}</a>
+          </td>
+          <td>
+            <span class={`oz-state oz-state-${p.state}`}>{stateLabel[p.state]}</span>
+          </td>
+          <td>{p.note}</td>
+        </tr>
+      ))
+    }
+  </tbody>
+</table>

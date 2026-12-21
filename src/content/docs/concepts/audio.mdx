@@ -1,0 +1,62 @@
+---
+title: Audio and transcripts
+description: What happens to a chunk of audio between upload and text.
+---
+
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="This is how hosted runtimes work today." />
+
+## Chunks
+
+A chunk is one stretch of audio from one device. Mics cut chunks at pauses, so most run between one and five minutes. Each chunk carries:
+
+- when capture started, as an instant or as local time plus a time zone
+- how long it runs
+- whether the device clock was synced
+- a SHA-256 of the audio
+
+The runtime gives every chunk an id when it accepts the upload. The id says nothing about time or order, so sort by capture time, never by id. Sending the same audio again from the same device returns the same id with `duplicate: true`. See [Retries](/guides/retries/).
+
+## Speech check
+
+Before spending money on transcription, Oz checks what kind of sound is in the chunk:
+
+| Result | What happens |
+| --- | --- |
+| Live conversation | Goes on to transcription |
+| Media (a video, a podcast, music) | Stops. Nothing is transcribed |
+| Noise | Stops. Nothing is transcribed |
+| Check failed | Goes on to transcription, so a hiccup never loses speech |
+
+This is why a show playing in the room never turns into a decision.
+
+## Transcription
+
+Oz sends each chunk that passes to a speech-to-text provider. The provider is swappable per runtime, and nothing downstream depends on which one runs. With each chunk Oz sends:
+
+- the names of the people in your group, so it can label speakers by name
+- the last few lines from the same device, for context
+- your group's vocabulary, including words it tends to mix up
+
+The provider returns lines of text with a speaker label and start and end offsets. Those become [turns](/concepts/turns/).
+
+## Chunk states
+
+| State | Meaning |
+| --- | --- |
+| `pending` | Accepted, waiting for its turn |
+| `processing` | Being checked and transcribed |
+| `done` | Turns written |
+| `empty` | No conversation in it: media, noise or silence. Final |
+| `error` | Failed. Oz retries it if the failure can be retried |
+
+Oz processes one chunk at a time per device, and a few devices at once per runtime.
+
+## Bringing your own transcript
+
+A chunk you post to [`POST /v1/transcripts`](/reference/transcripts/) already has text and speakers. It skips the speech check and transcription and goes straight to turns. You vouch for the text: Oz stores it as sent.
+
+## How long audio is kept
+
+Audio is deleted from the runtime 180 days after upload, unless your group turns on backup. Transcripts and everything built from them stay. See [What we collect](/what-we-collect/).

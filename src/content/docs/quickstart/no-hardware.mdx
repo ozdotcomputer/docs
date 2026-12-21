@@ -1,0 +1,163 @@
+---
+title: No hardware
+description: Send one transcript with curl, sdk-ts or sdk-go, then read it back through the MCP.
+sidebar:
+  badge:
+    text: In progress
+    variant: caution
+---
+
+import { Steps, Tabs, TabItem } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+You will post one chunk of text as if a mic had heard it, see it in the app, and ask your agent about it. About ten minutes.
+
+<Status state="building">
+  The typed `POST /v1/transcripts` body is being built now. `sdk-ts`, `sdk-go` and `ozd_` tokens are planned. The shapes below are what we intend to ship.
+</Status>
+
+## Before you start
+
+- A runtime invite, accepted. You are the runtime's admin.
+- curl, Node 22 or later, or Go 1.24 or later.
+
+<Steps>
+
+1. **Add a device and copy its token.**
+
+   In the app, open **Developer**, then **Devices**, then **Add device**. Name it `laptop`. Copy the token, which is shown once, and the runtime URL shown above it.
+
+   ```sh
+   export OZ_RUNTIME_URL="https://<your-runtime-host>"
+   export OZ_DEVICE_TOKEN="ozd_EXAMPLE_TOKEN_DO_NOT_USE_0000000000000000"
+   ```
+
+2. **Check the token.**
+
+   ```sh
+   curl -s "$OZ_RUNTIME_URL/v1/device/config" \
+     -H "Authorization: Bearer $OZ_DEVICE_TOKEN" | jq '{device_id, hostname}'
+   ```
+
+   You get your device's id back. A `401` means the token or the runtime URL is wrong. See [unauthorized](/problems/unauthorized/).
+
+3. **Send one chunk.**
+
+   A chunk is one stretch of talk with a start time, a duration and the turns inside it. Turn times are milliseconds from `capture_start`. Everything goes in the JSON body; there are no extra headers.
+
+   <Tabs syncKey="lang">
+   <TabItem label="curl">
+
+   ```sh
+   curl -s -X POST "$OZ_RUNTIME_URL/v1/transcripts" \
+     -H "Authorization: Bearer $OZ_DEVICE_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{
+       "capture_start": { "kind": "instant", "at": "2027-01-14T18:02:11-05:00" },
+       "duration_ms": 8400,
+       "clock_synced": true,
+       "turns": [
+         { "text": "Cut SSO from the March launch. Magic links first.",
+           "start_ms": 0, "end_ms": 2900, "speaker_name": "Mira" },
+         { "text": "Fine by me. I will move the SSO ticket to April.",
+           "start_ms": 3200, "end_ms": 6100, "speaker_name": "Theo" }
+       ]
+     }'
+   ```
+
+   </TabItem>
+   <TabItem label="sdk-ts">
+
+   ```ts
+   // npm install @ozdotcomputer/sdk-ts
+   import { OzClient } from "@ozdotcomputer/sdk-ts";
+
+   const oz = new OzClient({
+     baseUrl: process.env.OZ_RUNTIME_URL!,
+     token: process.env.OZ_DEVICE_TOKEN!,
+   });
+
+   const result = await oz.transcripts.create({
+     capture_start: { kind: "instant", at: "2027-01-14T18:02:11-05:00" },
+     duration_ms: 8400,
+     clock_synced: true,
+     turns: [
+       { text: "Cut SSO from the March launch. Magic links first.", start_ms: 0, end_ms: 2900, speaker_name: "Mira" },
+       { text: "Fine by me. I will move the SSO ticket to April.", start_ms: 3200, end_ms: 6100, speaker_name: "Theo" },
+     ],
+   });
+
+   console.log(result); // { chunk_id: "chk_...", duplicate: false, appended: 2, ... }
+   ```
+
+   </TabItem>
+   <TabItem label="sdk-go">
+
+   ```go
+   // go get github.com/ozdotcomputer/sdk-go
+   package main
+
+   import (
+   	"context"
+   	"fmt"
+   	"log"
+   	"os"
+   	"time"
+
+   	oz "github.com/ozdotcomputer/sdk-go"
+   )
+
+   func main() {
+   	client := oz.NewClient(os.Getenv("OZ_RUNTIME_URL"), os.Getenv("OZ_DEVICE_TOKEN"))
+
+   	res, err := client.Transcripts.Create(context.Background(), oz.TranscriptChunk{
+   		CaptureStart: oz.InstantAt(time.Date(2027, 1, 14, 23, 2, 11, 0, time.UTC)),
+   		DurationMs:   8400,
+   		ClockSynced:  true,
+   		Turns: []oz.Turn{
+   			{Text: "Cut SSO from the March launch. Magic links first.", StartMs: 0, EndMs: 2900, SpeakerName: oz.String("Mira")},
+   			{Text: "Fine by me. I will move the SSO ticket to April.", StartMs: 3200, EndMs: 6100, SpeakerName: oz.String("Theo")},
+   		},
+   	})
+   	if err != nil {
+   		log.Fatal(err)
+   	}
+   	fmt.Printf("appended %d, duplicate %v\n", res.Appended, res.Duplicate)
+   }
+   ```
+
+   </TabItem>
+   </Tabs>
+
+   ```json title="200 OK"
+   {
+     "chunk_id": "chk_01JHQ8C4K2EXAMPLE",
+     "duplicate": false,
+     "appended": 2,
+     "discarded": false,
+     "turns_count": 2
+   }
+   ```
+
+4. **Send it again.**
+
+   Run the same command. You get `"duplicate": true` with the same `chunk_id`, and nothing is stored twice. Change the text and send it again with the same `capture_start`, and you get [`409 conflict`](/problems/conflict/): the runtime will not keep two versions of one chunk. See [Retries and duplicates](/guides/retries/).
+
+5. **See it in the app.**
+
+   Open **Home** or search for "SSO". The two turns show with Mira and Theo as speakers if both are people in your runtime. A name the runtime does not know leaves the turn marked uncertain.
+
+6. **Ask your agent.**
+
+   [Connect your agent](/agents/), then ask:
+
+   > What did we decide about SSO for the March launch?
+
+   The agent calls `search_turns` for "SSO", opens the lines around the hit with `get_turn_context`, and answers that Mira cut SSO from the March launch and Theo is moving the ticket to April.
+
+</Steps>
+
+## Next
+
+- Send audio instead of text: [Send audio](/guides/send-audio/).
+- Pick your speaker names and timing carefully: [Bring your own transcription](/guides/own-transcription/).

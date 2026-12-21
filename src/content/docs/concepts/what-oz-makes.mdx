@@ -1,0 +1,38 @@
+---
+title: Lists, notes and routines
+description: What Oz builds from what your group said.
+---
+
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="This is how hosted runtimes work today." />
+
+The pipeline ends in a history of what was said. These are the things Oz and your group build on top of it.
+
+## Open items
+
+As it writes scenes, Oz keeps track of plans, asks, promises, appointments and reminders. Each one records how firm it was, from a joke to a commitment, and the turns it came from. It is marked done, replaced or wrong as later talk settles it. Agents see these through the handoff's `dayStands` and through lists.
+
+## Lists
+
+Lists hold your group's entries: an inbox, shopping, later, reminders.
+
+- Oz moves open to-do-shaped items into the group's inbox a few times a day. Each entry cites the turns it came from.
+- Routines can add entries, but only ones that cite turns.
+- People add entries in the app or by asking Oz in chat.
+
+Read them with `get_list_entries`. Pass `status: "done"` or `"dropped"` to see what was finished or let go.
+
+## Calendar
+
+Oz doesn't add events from talk on its own. Events come from people, in the app, or from Oz in chat after someone confirms. Oz can propose an event, which shows as proposed until someone accepts it.
+
+A plan said out loud may never reach the calendar. Agents should search turns before saying something isn't planned. Read events with `get_calendar_events`.
+
+## Notes and saves
+
+Notes, saved items and routine outputs are stored as artifacts. Read them with `list_artifacts` and `read_artifact`.
+
+## Routines
+
+A routine is a scheduled job your group writes: "every weekday at 9, summarize yesterday's decisions". Each run's output is kept. Read them with `list_routines` and `read_routine_run`.

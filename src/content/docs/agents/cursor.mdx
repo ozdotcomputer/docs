@@ -1,0 +1,34 @@
+---
+title: Cursor
+description: Use Oz from Cursor's agent, now part of Grok Build.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+<Status state="shipped" lead="Works today." />
+
+Cursor is now part of Grok Build. It still reads the same `mcp.json` files, and the `grok mcp add` command in the terminal does the same thing.
+
+<Steps>
+
+1. Open `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project) and add:
+
+   ```json
+   {
+     "mcpServers": {
+       "oz": { "url": "https://gateway.ozishome.com/mcp" }
+     }
+   }
+   ```
+
+2. Open **Cursor Settings > MCP**. Oz shows **Needs login**. Click it.
+
+3. Sign in with your Oz email in the browser and approve **Read what your group said**.
+
+</Steps>
+
+## Try it
+
+- "Read what we decided about the onboarding flow yesterday and list what this branch still misses."
+- "Turn the open items from this morning's planning into TODO comments where they belong."

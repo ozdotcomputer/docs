@@ -1,0 +1,74 @@
+---
+title: pi-mic
+description: The Raspberry Pi mic template. Capture, gate, encode, queue and upload.
+sidebar:
+  badge:
+    text: Planned
+    variant: note
+---
+
+import Status from "../../../components/Status.astro";
+
+`pi-mic` turns a Raspberry Pi and a USB mic into an always-on mic for your runtime. It is the public core of the software on our own Pis, MIT licensed, so you can fork it into your own device.
+
+<Status state="planned">
+  What goes into `pi-mic` and how our fleet software builds on it is still being decided. The commands below are a mock.
+</Status>
+
+## What it does
+
+| Stage | What happens |
+| --- | --- |
+| Capture | Reads 16 kHz mono from ALSA |
+| Gate | Keeps speech, drops silence, so you do not pay to transcribe an empty room |
+| Encode | Ogg Opus at 32 kbit/s VBR, about 4 KB a second |
+| Queue | Writes each chunk to disk before upload, keeps it until the runtime answers `200` |
+| Upload | [`POST /v1/audio`](/reference/audio/) through [`sdk-go`](/sdks/sdk-go/), oldest first, with backoff |
+| Heartbeat | [`PUT /v1/device/heartbeat`](/reference/heartbeat/) every 60 s |
+| Config | Reads [`GET /v1/device/config`](/reference/config/) for chunk length and capture window |
+
+It never uploads while the clock is unsynced, and it has no over-the-air updates. You update it yourself; release notes say when an update matters.
+
+## Install
+
+See [Quickstart with a Pi](/quickstart/pi/). In short:
+
+```sh
+curl -fsSL https://github.com/ozdotcomputer/pi-mic/releases/latest/download/install.sh | sh
+sudo pi-mic configure
+```
+
+## Config
+
+`/etc/pi-mic/config.toml`:
+
+```toml
+runtime_url  = "https://<your-runtime-host>"
+device_token = "ozd_EXAMPLE_TOKEN_DO_NOT_USE_0000000000000000"
+
+[capture]
+device = "default"     # ALSA device, see `arecord -l`
+
+[queue]
+dir        = "/var/lib/pi-mic/queue"
+keep_hours = 72        # unsent audio older than this is deleted, oldest first, with a warning
+```
+
+Settings that change chunking (`capture_window`, `chunk_seconds`) come from the runtime, so you can change them in the app without touching the Pi.
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `pi-mic configure` | Asks for the URL and token, checks them, starts the service |
+| `pi-mic status` | Runtime reachability, clock, queue depth, last chunk |
+| `pi-mic doctor` | Mic, clock, disk and network checks to paste into an issue. Never prints the token |
+| `pi-mic mute` / `unmute` | Stops capture. Reported in the heartbeat |
+
+## What it sends
+
+Audio goes only to the runtime you paired with, plus a heartbeat and `User-Agent: pi-mic/0.3.0`. Nothing else, to nobody else. See [What we collect](/what-we-collect/).
+
+## Source
+
+[github.com/ozdotcomputer/pi-mic](https://github.com/ozdotcomputer/pi-mic), MIT.

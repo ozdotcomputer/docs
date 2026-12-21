@@ -1,0 +1,47 @@
+---
+title: Other agents
+description: VS Code, Gemini CLI, Windsurf and any client that takes an MCP server URL.
+---
+
+import { Steps } from "@astrojs/starlight/components";
+import Status from "../../../components/Status.astro";
+
+Any agent that can add a remote MCP server by URL and sign in with OAuth can use Oz. The URL is always:
+
+```
+https://gateway.ozishome.com/mcp
+```
+
+## VS Code (Copilot)
+
+<Status state="shipped" lead="Works today." />
+
+<Steps>
+
+1. Run **MCP: Add Server** from the Command Palette. Or open **Chat: Open Customizations > MCP Servers** and choose **Add Server**.
+
+2. Pick **HTTP** and paste the URL. Name it `oz`.
+
+3. Sign in with your Oz email when VS Code asks.
+
+</Steps>
+
+## Gemini CLI
+
+<Status state="shipped" lead="Works today." />
+
+```sh
+gemini mcp add -t http oz https://gateway.ozishome.com/mcp
+```
+
+Then run `/mcp auth oz` in Gemini CLI and sign in. Google moved unpaid and Google One users to Antigravity CLI in June 2026. Paid Gemini CLI still works as shown.
+
+## Windsurf (Devin Desktop)
+
+<Status state="shipped" lead="Works today." />
+
+Windsurf is now Devin Desktop. Add Oz as a remote server in `~/.config/devin/mcp_config.json`, using the server URL key from [Devin's MCP docs](https://docs.devin.ai/desktop/devin-local/customizations). Devin runs the OAuth sign-in on first use.
+
+## Something else
+
+If your client asks for a transport, pick Streamable HTTP. For auth, pick OAuth. Oz supports automatic client registration, so leave client ID and secret empty. Building your own: [Your own agent](/agents/own-agent/).

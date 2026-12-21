@@ -1,0 +1,76 @@
+---
+title: Bring your own transcription
+description: Send turns you transcribed yourself, with timing, speaker hints and confidence.
+sidebar:
+  badge:
+    text: In progress
+    variant: caution
+---
+
+import Status from "../../../components/Status.astro";
+
+If you already run speech-to-text, on the device or in your own service, send the text to [`POST /v1/transcripts`](/reference/transcripts/). Your turns land next to turns from audio, and your agent reads them the same way.
+
+Pick one path per chunk. Either you send the full transcript and vouch that it is right, or you send the audio to [`/v1/audio`](/reference/audio/) and the runtime transcribes it. Sending your own text for audio you also uploaded is not supported.
+
+<Status state="building" />
+
+## One chunk per request
+
+A chunk is one stretch of capture. It has a start time, a duration and the turns inside it. Turn times are offsets in milliseconds from `capture_start`. The chunk fields are the same as the `meta` part of [`/v1/audio`](/reference/audio/#audiometa), so a device that sends both learns one shape.
+
+```json
+{
+  "capture_start": { "kind": "instant", "at": "2027-01-14T18:02:11-05:00", "time_zone": "America/New_York" },
+  "duration_ms": 8400,
+  "clock_synced": true,
+  "transcriber": { "provider": "whisper", "model": "large-v3" },
+  "turns": [
+    {
+      "text": "Cut SSO from the March launch. Magic links first.",
+      "start_ms": 0,
+      "end_ms": 2900,
+      "speaker_label": "A",
+      "speaker_name": "Mira",
+      "speaker_confidence": 0.82,
+      "confidence": 0.94,
+      "language": "en-US"
+    },
+    { "text": "Fine by me.", "start_ms": 3200, "end_ms": 4000, "speaker_label": "B" }
+  ]
+}
+```
+
+Send real timing. `start_ms` and `end_ms` are required, and the runtime does not make up timing for you. If your transcriber gives only chunk-level text, send one turn that spans the chunk.
+
+## Speakers: labels, names and who decides
+
+| Field | Means | Stored as |
+| --- | --- | --- |
+| `speaker_label` | "Same voice or not" inside this chunk only. `A` in one chunk has nothing to do with `A` in the next. | Evidence, never a name |
+| `speaker_name` | Your guess at who spoke | A hint, matched against the people in your runtime |
+| `speaker_confidence` | How sure you are, 0 to 1 | Evidence |
+
+The runtime decides identity. A `speaker_name` that matches someone in your runtime helps that match. A name that matches nobody leaves the turn **uncertain** and keeps your hint, so a person can confirm it later in the app. Do not send vendor diarization labels such as `SPEAKER_00` as names.
+
+## Media and noise
+
+Text-only chunks skip the runtime's audio check for live talk versus TV, music or a phone on speaker. If your pipeline can tell, set `kind` on each turn:
+
+| `kind` | Use for |
+| --- | --- |
+| `speech` | People talking in the room. The default when `kind` is missing. |
+| `media` | TV, radio, video calls on speaker, music with lyrics |
+| `noise` | Anything your transcriber turned into words that nobody said |
+
+If you cannot tell, send the audio to [`/v1/audio`](/reference/audio/) instead of your text, and the runtime runs the check itself.
+
+## Confidence and language
+
+- `confidence` is 0 to 1 per turn. Words can carry their own in `words[]`.
+- `language` is a BCP 47 tag such as `en-US` or `pt-BR`.
+- `transcriber` is stored for debugging and cost. The runtime never uses it to decide anything.
+
+## Re-sending
+
+Send a failed chunk again with exactly the same body. The runtime recognizes the chunk by `capture_start` and `stream`. The same body answers `duplicate: true` with the original `chunk_id`. A different body answers [`409 conflict`](/problems/conflict/) and stores nothing: corrections are not supported in v1, and the runtime will not keep two versions of the same stretch of talk. See [Retries and duplicates](/guides/retries/).

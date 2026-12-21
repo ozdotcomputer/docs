@@ -1,0 +1,21 @@
+name: Docs bug
+description: A page is wrong, unclear, out of date or broken.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Questions go to the Discord linked on the new-issue page. Never paste device tokens or transcript text.
+  - type: input
+    id: page
+    attributes:
+      label: Page
+      placeholder: https://oz.computer/quickstart/no-hardware/
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What is wrong
+      description: What the page says, what happened when you followed it, and what you expected.
+    validations:
+      required: true

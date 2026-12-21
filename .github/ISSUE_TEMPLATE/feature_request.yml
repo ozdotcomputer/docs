@@ -1,0 +1,14 @@
+name: Missing docs
+description: A guide, example or explanation that would help you build on Oz.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Questions go to the Discord linked on the new-issue page. Changes to the /v1 contract start in sdk-effect.
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: What you are building and what the docs do not cover.
+    validations:
+      required: true

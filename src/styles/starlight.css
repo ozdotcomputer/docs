@@ -2,7 +2,7 @@
 @import "@fontsource-variable/newsreader";
 @import "@fontsource-variable/jetbrains-mono";
 
-/* Starlight theme mapped onto the landing palette (src/styles/landing.css).
+/* Starlight theme mapped onto the oz.computer landing palette.
    Starlight's scale runs white (strongest text) to black (page background),
    so dark mode uses bone for text and ink for surfaces, and light mode flips it. */
 :root {

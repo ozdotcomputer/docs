@@ -6,8 +6,8 @@ import starlightOpenAPI, { createOpenAPISidebarGroup } from "starlight-openapi";
 const openAPIGroup = createOpenAPISidebarGroup();
 
 export default defineConfig({
-  site: "https://oz.computer",
-  redirects: { "/problems": "/reference/errors/", "/pi-mic": "/templates/pi-mic/" },
+  site: "https://docs.oz.computer",
+  redirects: { "/overview": "/", "/problems": "/reference/errors/", "/pi-mic": "/templates/pi-mic/" },
   integrations: [
     starlight({
       title: "oz.computer",
@@ -49,7 +49,7 @@ export default defineConfig({
         {
           label: "Start",
           items: [
-            { label: "How it fits together", slug: "overview" },
+            { label: "How it fits together", link: "/" },
             { label: "Quickstart with a Pi", slug: "quickstart/pi" },
             { label: "No hardware", slug: "quickstart/no-hardware" },
             { label: "Developer section", slug: "developer-section" },

@@ -1,7 +1,9 @@
 # docs
 
 Source for the Oz developer docs: quickstarts, concepts, the `/v1` device wire
-and the MCP. Built with [Astro Starlight](https://starlight.astro.build).
+and the MCP. Built with
+[Astro Starlight](https://starlight.astro.build) and served at
+<https://docs.oz.computer>. The oz.computer landing lives elsewhere.
 
 ## Run locally
 
@@ -18,14 +20,14 @@ pnpm check:links   # every internal link in dist/ resolves
 ## Layout
 
 - `src/content/docs/`: the docs pages.
-- `src/pages/`: the landing and one page per `/v1` problem code.
+- `src/pages/`: one page per `/v1` problem code.
 - `openapi/device.json`: the `/v1` device spec, rendered under `/api/`. It is
   copied from the published spec, not edited by hand.
 
 ## What we collect
 
 The canonical page is [What we collect](src/content/docs/what-we-collect.md),
-served at <https://oz.computer/what-we-collect/>.
+served at <https://docs.oz.computer/what-we-collect/>.
 
 ## Contributing
 

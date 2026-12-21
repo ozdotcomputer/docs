@@ -13,4 +13,4 @@ No telemetry, no analytics, nothing to third parties.
 
 ## What happens on our side
 
-The hosted runtime records server-side metrics only. Those metrics carry no transcript text and no audio. The hosted data policy covers the rest.
+The hosted runtime records server-side metrics only. Those metrics carry no transcript text and no audio. The [data policy](https://oz.computer/data-policy) covers the rest.

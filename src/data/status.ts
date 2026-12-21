@@ -28,5 +28,5 @@ export const pieces: readonly Piece[] = [
   { name: "Device tokens (ozd_...) owned by your runtime", href: "/guides/device-tokens/", state: "planned", note: "Shown once, revocable, no Ops step." },
   { name: "Developer section in the app", href: "/developer-section/", state: "planned", note: "Devices, MCP connection, usage, client versions." },
   { name: "Client versions and the 426 cutoff", href: "/reference/versioning/", state: "planned", note: "User-Agent with a version required; 426 only after an announced cutoff." },
-  { name: "Builder runtimes from the waitlist", href: "/overview/", state: "planned", note: "One hosted runtime per builder." },
+  { name: "Builder runtimes from the waitlist", href: "/", state: "planned", note: "One hosted runtime per builder." },
 ];

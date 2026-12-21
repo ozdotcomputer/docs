@@ -1,5 +1,5 @@
 // Checks every internal href and src in the built site resolves to a file in dist/.
-// starlight-links-validator covers docs pages; this also covers the landing, the
+// starlight-links-validator covers docs pages; this also covers the
 // /problems/ pages and the generated OpenAPI pages.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";

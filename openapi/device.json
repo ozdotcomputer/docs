@@ -1,9 +1,8 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Oz device API",
-    "version": "0.0.1",
-    "description": "The /v1 device ingest wire. Copied from the published spec; do not edit by hand."
+    "title": "Oz /v1 device API",
+    "version": "1.0.0"
   },
   "paths": {
     "/v1/audio": {
@@ -20,7 +19,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Audio chunk stored; STT scheduled asynchronously",
+            "description": "Audio chunk stored; STT scheduled asynchronously (clients bot test)",
             "content": {
               "application/json": {
                 "schema": {
@@ -690,7 +689,7 @@
           "duplicate"
         ],
         "additionalProperties": false,
-        "description": "Audio chunk stored; STT scheduled asynchronously"
+        "description": "Audio chunk stored; STT scheduled asynchronously (clients bot test)"
       },
       "BadGatewayProblemEncoded": {
         "type": "object",
@@ -1893,10 +1892,5 @@
         "scheme": "Bearer"
       }
     }
-  },
-  "tags": [
-    {
-      "name": "DeviceV1"
-    }
-  ]
+  }
 }

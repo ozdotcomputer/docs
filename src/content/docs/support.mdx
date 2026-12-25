@@ -5,29 +5,28 @@ description: Which versions get fixes, how security issues are handled, and wher
 
 ## Which versions get fixes
 
-Fixes go to the latest release of `sdk-effect`, `sdk-ts`, `sdk-go` and `pi-mic`. There are no backport branches. Stay on the latest minor of the major you use.
+Fixes go to the latest release of `sdk-effect`, `sdk-ts` and `sdk-go`. There are no backport branches. Stay on the latest minor of the major you use.
 
 | Repo | Updates through |
 | --- | --- |
 | `sdk-ts`, `sdk-effect` | npm, with provenance. Dependabot or Renovate in your project picks them up |
 | `sdk-go` | Go module tags. Tags never move |
-| `pi-mic` | GitHub releases. No over-the-air updates: run the installer again |
 
 ## Security
 
 - Report vulnerabilities through **private vulnerability reporting** on the repo (Security tab). Do not open a public issue.
 - Fixed problems get a GitHub Security Advisory naming the affected range and the fixed version.
-- If a client version has a known security problem, we announce a cutoff date. The developer section warns before it. After the date the runtime answers that version with [`426 upgrade_required`](/problems/upgrade_required/). See [Versioning](/reference/versioning/#426-upgrade-required).
+- If a client version has a known security problem, we announce a cutoff date. After the date the runtime will answer that version with [`426 upgrade_required`](/problems/upgrade_required/). See [Versioning](/reference/versioning/#426-upgrade-required).
 
-Nothing else is rejected inside v1.
+No other client version is rejected inside v1.
 
 ## Where to ask
 
 | You have | Go to |
 | --- | --- |
-| A question, or you are stuck | The builder Discord (link in your invite) |
-| A bug in an SDK or `pi-mic` | An issue on that repo, using the bug form |
-| A change to the wire | An issue on `sdk-effect` first, then a PR |
+| A question, or you are stuck | The [builder Discord](https://discord.gg/BMjMadg2V2) |
+| A bug in an SDK | An issue on that repo, using the bug form |
+| A mistake in these docs | An issue or a pull request on [`docs`](https://github.com/ozdotcomputer/docs) |
+| A change to the API | An issue on `sdk-effect` first, then a pull request |
 | A security problem | Private vulnerability reporting on the repo |
-
-We triage issues weekly. There is no stale bot, so an open issue stays open until someone answers it.
+| A question about your data | [support@ozishome.com](mailto:support@ozishome.com). See the [data policy](/data-policy/) |

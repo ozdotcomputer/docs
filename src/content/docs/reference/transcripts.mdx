@@ -1,10 +1,6 @@
 ---
 title: Send transcripts
 description: POST /v1/transcripts. Store turns you transcribed yourself.
-sidebar:
-  badge:
-    text: In progress
-    variant: caution
 ---
 
 import Endpoint from "../../../components/Endpoint.astro";
@@ -14,9 +10,7 @@ import Status from "../../../components/Status.astro";
 
 Stores one chunk of turns that you transcribed. The runtime writes them as they are: you are saying the text is right. If you want the runtime to transcribe, send audio to [`/v1/audio`](/reference/audio/) instead. A chunk is one or the other, never both. Everything about the chunk is in the JSON body, in the same shape as the `meta` part of [`/v1/audio`](/reference/audio/). No extra headers. See [Bring your own transcription](/guides/own-transcription/) for how to fill it in.
 
-<Status state="building">
-  Today's `/v1/transcripts` takes an older, looser body (`chunk_id`, `date`, `turns`). The typed body below replaces it.
-</Status>
+<Status state="shipped" />
 
 ## Request
 
@@ -27,11 +21,11 @@ Stores one chunk of turns that you transcribed. The runtime writes them as they 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
 | `capture_start` | [`CaptureStart`](/reference/audio/#capturestart) | yes | When the chunk began. The same `instant` or `local` shape as audio |
-| `duration_ms` | number | yes | Length of the chunk |
+| `duration_ms` | integer | yes | Length of the chunk, at least 1 |
 | `clock_synced` | boolean | yes | `false` when the device clock was not synced at capture |
 | `turns` | [`Turn`](#turn)[] | yes | 1 to 500 turns. A chunk whose turns are all `noise` is accepted and discarded |
 | `stream` | string | no | Which channel this is. Missing means the primary stream |
-| `transcriber` | `{ provider, model }` | no | Stored for debugging and cost. Never used for logic |
+| `transcriber` | `{ provider, model }` | no | What made the text. `model` is optional. Stored for debugging and cost. Never used for logic |
 | `device_ref` | string | no | Your own name for the chunk, for support. Never used as a key |
 
 The runtime makes the chunk id. Unlike audio, a transcript chunk with a `capture_start` the runtime cannot read, or one before 2000 or more than a day ahead, is a `400`: the runtime never guesses timing for turns you send. Unknown fields are ignored.
@@ -40,12 +34,12 @@ The runtime makes the chunk id. Unlike audio, a transcript chunk with a `capture
 
 | Field | Type | Required | Description |
 | --- | --- | --- | --- |
-| `text` | string | yes | What was said |
+| `text` | string | yes | What was said. Not blank, at most 10,000 characters |
 | `start_ms` | integer | yes | Offset from `capture_start` |
 | `end_ms` | integer | yes | Offset from `capture_start`, at least `start_ms` |
 | `confidence` | number | no | 0 to 1 |
 | `language` | string | no | BCP 47, for example `en-US` |
-| `kind` | `speech` \| `media` \| `noise` | no | Missing means `speech`. Clients must tolerate new values |
+| `kind` | `speech` \| `media` \| `noise` | no | Missing means `speech`. `media` is stored and marked. `noise` is dropped |
 | `speaker_label` | string | no | Same-voice marker, scoped to this chunk |
 | `speaker_name` | string | no | Hint, matched against the people in the runtime |
 | `speaker_confidence` | number | no | 0 to 1 |
@@ -58,7 +52,7 @@ curl -s -X POST "$OZ_RUNTIME_URL/v1/transcripts" \
   -H "Authorization: Bearer $OZ_DEVICE_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
-    "capture_start": { "kind": "instant", "at": "2027-01-14T18:02:11-05:00", "time_zone": "America/New_York" },
+    "capture_start": { "kind": "instant", "at": "2026-12-10T18:02:11-05:00", "time_zone": "America/New_York" },
     "duration_ms": 8400,
     "clock_synced": true,
     "turns": [
@@ -73,13 +67,13 @@ curl -s -X POST "$OZ_RUNTIME_URL/v1/transcripts" \
 ### 200 `TranscriptsAccepted`
 
 ```json
-{ "chunk_id": "chk_01JHQ8C4K2EXAMPLE", "duplicate": false, "appended": 1, "discarded": false, "turns_count": 1 }
+{ "chunk_id": "tx-00000000000000000000000000example", "duplicate": false, "appended": 1, "discarded": false, "turns_count": 1 }
 ```
 
 | Field | Type | Description |
 | --- | --- | --- |
 | `chunk_id` | string | The runtime's id for this chunk. On a duplicate, the original's |
-| `duplicate` | boolean | `true` when the runtime already had this exact chunk: same `capture_start`, `stream` and body |
+| `duplicate` | boolean | `true` when the runtime already had this exact chunk: same device, `capture_start`, `stream` and body |
 | `appended` | integer | Turns stored by this request. `0` on a duplicate |
 | `discarded` | boolean | `true` when every turn was `noise`. Nothing is written |
 | `turns_count` | integer | Turns in the stored chunk |
@@ -90,7 +84,6 @@ curl -s -X POST "$OZ_RUNTIME_URL/v1/transcripts" \
 | --- | --- | --- |
 | 400 | [`invalid_request`](/problems/invalid_request/) | Missing or unreadable `capture_start`, no turns or more than 500, `end_ms` before `start_ms`, blank `text` |
 | 401 | [`unauthorized`](/problems/unauthorized/) | Missing or revoked token |
-| 409 | [`conflict`](/problems/conflict/) | The runtime already has a chunk with this `capture_start` and `stream`, with a different body |
+| 409 | [`conflict`](/problems/conflict/) | This device already sent a chunk with this `capture_start` and `stream`, with a different body |
 | 413 | [`payload_too_large`](/problems/payload_too_large/) | Body over the size limit |
-| 426 | [`upgrade_required`](/problems/upgrade_required/) | Client version past an announced cutoff |
 | 429, 5xx | see [Errors](/reference/errors/) | Retry |

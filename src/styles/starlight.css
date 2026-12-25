@@ -1,90 +1,109 @@
-@import "@fontsource-variable/inter";
-@import "@fontsource-variable/newsreader";
-@import "@fontsource-variable/jetbrains-mono";
+@import "./tokens.css";
 
-/* Starlight theme mapped onto the oz.computer landing palette.
-   Starlight's scale runs white (strongest text) to black (page background),
-   so dark mode uses bone for text and ink for surfaces, and light mode flips it. */
+/* Starlight mapped onto the brand book's Quiet volume (src/styles/tokens.css).
+   Starlight's scale runs white (strongest text) to black (page background).
+   Dark is the default. The header and sidebar are Ink in both modes, so light
+   mode reuses the dark values there; Starlight's derived variables are repeated
+   because they resolve on :root. */
+:root,
+:root[data-theme="light"] :is(.page > .header, .sidebar-pane) {
+  --sl-color-white: #fff;
+  --sl-color-gray-1: var(--oz-lavender);
+  --sl-color-gray-2: color-mix(in srgb, var(--oz-lavender) 88%, var(--oz-ink));
+  --sl-color-gray-3: var(--oz-lilac);
+  --sl-color-gray-4: var(--oz-lilac-dim);
+  --sl-color-gray-5: var(--oz-ink-line);
+  --sl-color-gray-6: var(--oz-ink-raised);
+  --sl-color-gray-7: var(--oz-ink-raised);
+  --sl-color-black: var(--oz-ink);
+
+  --sl-color-accent-low: var(--oz-violet-dark);
+  --sl-color-accent: var(--oz-violet);
+  --sl-color-accent-high: var(--oz-violet-light);
+
+  --sl-color-text: var(--sl-color-gray-2);
+  --sl-color-text-accent: var(--oz-violet-light);
+  --sl-color-text-invert: var(--oz-ink);
+  --sl-color-bg: var(--oz-ink);
+  --sl-color-bg-nav: var(--oz-ink);
+  --sl-color-bg-sidebar: var(--oz-ink);
+  --sl-color-bg-inline-code: var(--oz-ink-raised);
+  --sl-color-bg-accent: var(--oz-violet);
+  --sl-color-hairline-light: var(--oz-ink-line);
+  --sl-color-hairline: var(--oz-ink-line);
+  --sl-color-hairline-shade: var(--oz-ink-line);
+}
 :root {
-  --sl-font: "Inter Variable", Inter, ui-sans-serif, system-ui, sans-serif;
-  --sl-font-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
-
-  --sl-color-white: oklch(0.985 0.01 85);
-  --sl-color-gray-1: oklch(0.93 0.018 85);
-  --sl-color-gray-2: oklch(0.86 0.022 85);
-  --sl-color-gray-3: oklch(0.66 0.016 60);
-  --sl-color-gray-4: oklch(0.44 0.02 60);
-  --sl-color-gray-5: oklch(0.3 0.02 50);
-  --sl-color-gray-6: oklch(0.22 0.018 50);
-  --sl-color-gray-7: oklch(0.2 0.017 50);
-  --sl-color-black: oklch(0.19 0.016 50);
-
-  --sl-color-accent-low: oklch(0.26 0.055 250);
-  --sl-color-accent: oklch(0.72 0.06 250);
-  --sl-color-accent-high: oklch(0.92 0.025 250);
-
-  --sl-color-bg-nav: oklch(0.19 0.016 50);
-  --sl-color-bg-sidebar: oklch(0.19 0.016 50);
-  --sl-color-hairline-light: oklch(0.26 0.02 50);
-  --sl-color-hairline: oklch(0.26 0.02 50);
-  --sl-color-hairline-shade: oklch(0.15 0.014 50);
-  --oz-warm: oklch(0.8 0.08 55);
+  --sl-font: var(--oz-text);
+  --sl-font-mono: var(--oz-mono);
+  --sl-line-height: 1.6;
+  --sl-text-h1: 2.5rem;
+  --sl-text-h2: 1.75rem;
+  --sl-text-h3: 1.375rem;
+  --sl-text-h4: 1.125rem;
 }
-
 :root[data-theme="light"] {
-  --sl-color-white: oklch(0.19 0.016 50);
-  --sl-color-gray-1: oklch(0.22 0.018 50);
-  --sl-color-gray-2: oklch(0.3 0.02 50);
-  --sl-color-gray-3: oklch(0.44 0.02 60);
-  --sl-color-gray-4: oklch(0.54 0.018 60);
-  --sl-color-gray-5: oklch(0.86 0.022 85);
-  --sl-color-gray-6: oklch(0.93 0.018 85);
-  --sl-color-gray-7: oklch(0.965 0.014 85);
-  --sl-color-black: oklch(0.985 0.01 85);
+  --sl-color-white: var(--oz-ink);
+  --sl-color-gray-1: var(--oz-ink);
+  --sl-color-gray-2: color-mix(in srgb, var(--oz-ink) 88%, var(--oz-lavender));
+  --sl-color-gray-3: var(--oz-grey);
+  --sl-color-gray-4: var(--oz-grey);
+  --sl-color-gray-5: var(--oz-lavender-line);
+  --sl-color-gray-6: #fff;
+  --sl-color-gray-7: #fff;
+  --sl-color-black: var(--oz-lavender);
 
-  --sl-color-accent-low: oklch(0.92 0.025 250);
-  --sl-color-accent: oklch(0.43 0.09 250);
-  --sl-color-accent-high: oklch(0.26 0.055 250);
+  --sl-color-accent-low: #fff;
+  --sl-color-accent: var(--oz-violet-dark);
+  --sl-color-accent-high: var(--oz-violet-dark);
 
-  --sl-color-bg-nav: oklch(0.985 0.01 85);
-  --sl-color-bg-sidebar: oklch(0.985 0.01 85);
-  --sl-color-hairline-light: oklch(0.86 0.022 85);
-  --sl-color-hairline: oklch(0.86 0.022 85);
-  --sl-color-hairline-shade: oklch(0.76 0.024 85);
-  --oz-warm: oklch(0.65 0.12 50);
+  --sl-color-text-accent: var(--oz-violet-dark);
+  --sl-color-text-invert: #fff;
+  --sl-color-bg: var(--oz-lavender);
+  --sl-color-bg-accent: var(--oz-violet-dark);
+  --sl-color-bg-nav: var(--oz-lavender);
+  --sl-color-bg-sidebar: var(--oz-lavender);
+  --sl-color-bg-inline-code: #fff;
+  --sl-color-hairline-light: var(--oz-lavender-line);
+  --sl-color-hairline: var(--oz-lavender-line);
+  --sl-color-hairline-shade: var(--oz-lavender-line);
+}
+:root[data-theme="light"] :is(.page > .header, .sidebar-pane) {
+  color: var(--sl-color-text);
+  color-scheme: dark;
 }
 
-/* Header brand matches the landing's mono wordmark. */
+/* The hat logo, then the address in mono, as in the landing header. */
 .site-title {
   font: 600 0.95rem var(--sl-font-mono);
   color: var(--sl-color-white);
-  gap: 10px;
+  gap: 12px;
 }
-.site-title img { height: 24px; width: 24px; }
+.site-title img { height: 26px; width: auto; }
 
-/* Serif headings, as on the landing. */
-.sl-markdown-content :is(h1, h2, h3),
+.sl-markdown-content :is(h1, h2, h3, h4),
 h1#_top {
-  font-family: "Newsreader Variable", Newsreader, Georgia, serif;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-weight: 700;
+  letter-spacing: -0.02em;
 }
-h1#_top { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.08; }
+h1#_top { line-height: 1.05; }
 
-/* Sidebar group labels in the landing's mono eyebrow style. */
+/* Sidebar: small uppercase group labels, white items, a raised fill on the current page. */
 .sidebar-content .group-label .large {
-  font: 500 0.75rem var(--sl-font-mono);
+  font: 600 0.75rem var(--sl-font);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--sl-color-gray-3);
 }
-.sidebar-content a[aria-current="page"] {
-  background: var(--sl-color-accent-low);
-  color: var(--sl-color-accent-high);
+.sidebar-content a { font-weight: 500; }
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:is(:hover, :focus) {
+  background: var(--oz-ink-line);
+  color: var(--sl-color-white);
+  font-weight: 600;
+  border-radius: 8px;
 }
 
-/* Tables and inline code pick up the landing's hairlines and radius. */
-.sl-markdown-content table { border-radius: 12px; overflow: hidden; }
 .sl-markdown-content :not(pre) > code {
   background: var(--sl-color-gray-6);
   border: 1px solid var(--sl-color-hairline);
@@ -98,62 +117,61 @@ h1#_top { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.08; }
   border-radius: 12px;
   padding: 0.9rem 1.1rem;
 }
-/* Draft asides use the warm accent instead of Starlight's orange. */
-.starlight-aside--caution {
-  --sl-color-asides-text-accent: var(--oz-warm);
-  --sl-color-asides-border: var(--oz-warm);
-  background: color-mix(in oklch, var(--oz-warm) 9%, transparent);
+/* An aside is neutral unless it means something: amber is still open, teal is done, pink is a problem. */
+.starlight-aside {
+  --sl-color-asides-text-accent: var(--sl-color-white);
+  --sl-color-asides-border: var(--sl-color-gray-3);
+  background: var(--sl-color-gray-7);
 }
-.starlight-aside--note {
-  --sl-color-asides-text-accent: var(--sl-color-accent);
-  --sl-color-asides-border: var(--sl-color-accent);
-  background: color-mix(in oklch, var(--sl-color-accent) 8%, transparent);
-}
+.starlight-aside--caution { --sl-color-asides-border: var(--oz-amber); }
+.starlight-aside--tip { --sl-color-asides-border: var(--oz-teal); }
+.starlight-aside--danger { --sl-color-asides-border: var(--oz-pink); }
 
 .sl-markdown-content a { text-underline-offset: 3px; }
 
-/* The Shiki theme paints its own background; use the landing terminal's ink instead. */
-.expressive-code .frame pre {
-  background: oklch(0.19 0.016 50);
-}
-
-/* Status callout: how real a page is (src/components/Status.astro). */
-:root {
-  --oz-shipped: oklch(0.74 0.11 150);
-  --oz-building: var(--oz-warm);
-  --oz-planned: var(--sl-color-accent);
-}
-:root[data-theme="light"] { --oz-shipped: oklch(0.5 0.12 150); }
+/* Status callout: how real a page is (src/components/Status.astro). The tag
+   carries the color, always Ink on a filled pill: teal is done, amber is still open. */
 .oz-status {
-  --oz-c: var(--oz-planned);
   display: flex;
   gap: 0.9rem;
   align-items: flex-start;
   margin-block: 1.25rem;
-  padding: 0.8rem 1rem;
-  border: 1px solid color-mix(in oklch, var(--oz-c) 55%, transparent);
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--sl-color-hairline);
   border-radius: 12px;
-  background: color-mix(in oklch, var(--oz-c) 9%, transparent);
+  background: var(--sl-color-gray-7);
 }
-.oz-status-shipped { --oz-c: var(--oz-shipped); }
-.oz-status-building { --oz-c: var(--oz-building); }
 .oz-status-pill,
-.oz-state {
-  font: 600 0.72rem var(--sl-font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+.oz-state,
+.sidebar-content .sl-badge {
+  font: 600 0.8rem/1.1 var(--sl-font);
   white-space: nowrap;
-  color: var(--oz-c, var(--sl-color-white));
-  border: 1px solid currentColor;
+  color: var(--oz-ink);
+  background: var(--oz-lilac);
+  border: 0;
   border-radius: 999px;
-  padding: 0.15rem 0.55rem;
+  padding: 0.3rem 0.65rem;
 }
-.oz-status-pill { margin-top: 0.15rem; }
+.oz-status-pill { margin-top: 0.05rem; }
 .oz-status-body > :first-child { margin-top: 0; }
 .oz-status-body p { margin: 0.25rem 0 0; }
-.oz-state-shipped { --oz-c: var(--oz-shipped); }
-.oz-state-building { --oz-c: var(--oz-building); }
-.oz-state-planned { --oz-c: var(--oz-planned); }
+.oz-status-shipped .oz-status-pill,
+.oz-state-shipped,
+.sidebar-content .sl-badge.success { background: var(--oz-teal); }
+.oz-status-building .oz-status-pill,
+.oz-state-building,
+.sidebar-content .sl-badge.caution { background: var(--oz-amber); }
+.sidebar-content .sl-badge {
+  font-size: 0.68rem;
+  padding: 0.16rem 0.45rem;
+  margin-inline-start: 0.35rem;
+}
+/* Most of the sidebar is planned, so that tag stays quiet there. */
+.sidebar-content .sl-badge.note {
+  color: var(--oz-lilac);
+  background: var(--oz-ink-line);
+}
+.sidebar-content a[aria-current="page"] .sl-badge.note { background: var(--oz-ink); }
 
 /* Rendered-operation header on reference pages (src/components/Endpoint.astro). */
 .oz-endpoint {
@@ -177,11 +195,9 @@ h1#_top { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.08; }
   font: 700 0.75rem var(--sl-font-mono);
   border-radius: 6px;
   padding: 0.2rem 0.5rem;
-  color: var(--sl-color-black);
-  background: var(--sl-color-accent);
+  color: var(--oz-lavender);
+  background: var(--oz-violet-dark);
 }
-.oz-method-post { background: var(--oz-shipped); }
-.oz-method-put { background: var(--oz-warm); }
 .oz-endpoint-meta {
   display: flex;
   gap: 1rem;
@@ -189,25 +205,6 @@ h1#_top { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.08; }
   font-size: 0.8rem;
   color: var(--sl-color-gray-3);
 }
-
-/* Sidebar badges speak the status pills' language: outlined, mono, in the status hues. */
-.sidebar-content .sl-badge {
-  --oz-c: var(--sl-color-gray-3);
-  font: 600 0.6rem/1.4 var(--sl-font-mono);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--oz-c);
-  background: transparent;
-  border: 1px solid color-mix(in oklch, var(--oz-c) 70%, transparent);
-  border-radius: 999px;
-  padding: 0.05rem 0.45rem;
-  margin-inline-start: 0.35rem;
-  white-space: nowrap;
-}
-.sidebar-content .sl-badge.note { --oz-c: var(--oz-planned); }
-.sidebar-content .sl-badge.caution { --oz-c: var(--oz-building); }
-.sidebar-content .sl-badge.success { --oz-c: var(--oz-shipped); }
-.sidebar-content a[aria-current="page"] > .sl-badge { border-color: currentColor; }
 
 /* Code inside a heading reads as part of the heading, not as a chip. */
 .sl-markdown-content :is(h2, h3, h4) code {
@@ -234,8 +231,8 @@ h1#_top { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.08; }
 }
 
 ::selection {
-  background: color-mix(in oklch, var(--sl-color-accent) 35%, transparent);
-  color: var(--sl-color-white);
+  background: var(--oz-violet-light);
+  color: var(--oz-ink);
 }
 
 /* Concepts: pipeline row. Each stage is a card; the arrow sits in the gap. */
@@ -264,7 +261,7 @@ h1#_top { font-size: clamp(2.2rem, 5vw, 3rem); line-height: 1.08; }
   content: counter(stage, decimal-leading-zero);
   font-family: var(--sl-font-mono);
   font-size: var(--sl-text-xs);
-  color: var(--oz-warm);
+  color: var(--sl-color-gray-3);
 }
 .oz-pipeline li:not(:last-child)::after {
   content: "→";

@@ -8,9 +8,7 @@ import Status from "../../../components/Status.astro";
 
 If you capture audio yourself, from a board, a desktop app or a recording, send it to [`POST /v1/audio`](/reference/audio/). The runtime stores it, transcribes it in the background, and decides who spoke.
 
-<Status state="shipped">
-  The upload is live. The `sdk-ts` and `sdk-go` snippets are planned.
-</Status>
+<Status state="shipped" />
 
 ## Pick a format
 
@@ -39,7 +37,7 @@ The body is `multipart/form-data` with two parts: `audio` (the file) and `meta` 
 ```sh
 META=$(jq -nc --arg sha "$(sha256sum clip.ogg | cut -d' ' -f1)" '{
   content_sha256: $sha,
-  capture_start: { kind: "instant", at: "2027-01-14T18:02:11-05:00", time_zone: "America/New_York" },
+  capture_start: { kind: "instant", at: "2026-12-10T18:02:11-05:00", time_zone: "America/New_York" },
   duration_ms: 18200,
   clock_synced: true
 }')
@@ -54,17 +52,21 @@ curl -s -X POST "$OZ_RUNTIME_URL/v1/audio" \
 <TabItem label="sdk-ts">
 
 ```ts
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { OzClient } from "@ozdotcomputer/sdk-ts";
+import { createClient } from "@ozdotcomputer/sdk-ts";
 
-const oz = new OzClient({ baseUrl: process.env.OZ_RUNTIME_URL!, token: process.env.OZ_DEVICE_TOKEN! });
+const oz = createClient({
+  baseUrl: process.env.OZ_RUNTIME_URL ?? "",
+  token: process.env.OZ_DEVICE_TOKEN ?? "",
+});
 
 const audio = await readFile("clip.ogg");
-const { chunk_id, duplicate } = await oz.audio.upload({
+const { chunk_id, duplicate } = await oz.audio({
   audio: new Blob([audio], { type: "audio/ogg" }),
-  // content_sha256 is filled in for you when omitted.
   meta: {
-    capture_start: { kind: "instant", at: "2027-01-14T18:02:11-05:00", time_zone: "America/New_York" },
+    content_sha256: createHash("sha256").update(audio).digest("hex"),
+    capture_start: { kind: "instant", at: "2026-12-10T18:02:11-05:00", time_zone: "America/New_York" },
     duration_ms: 18200,
     clock_synced: true,
   },
@@ -75,18 +77,18 @@ const { chunk_id, duplicate } = await oz.audio.upload({
 <TabItem label="sdk-go">
 
 ```go
-f, err := os.Open("clip.ogg")
+data, err := os.ReadFile("clip.ogg")
 if err != nil {
 	log.Fatal(err)
 }
-defer f.Close()
 
-res, err := client.Audio.Upload(ctx, f, oz.AudioMeta{
-	ContentType: oz.AudioOgg,
-	CaptureStart: oz.InstantAt(time.Date(2027, 1, 14, 18, 2, 11, 0, nyc)),
-	DurationMs:   18200,
-	ClockSynced:  true,
-})
+res, err := client.UploadAudio(ctx,
+	oz.Audio{Filename: "clip.ogg", ContentType: "audio/ogg", Data: data},
+	oz.AudioMeta{ // ContentSHA256 is filled in for you.
+		CaptureStart: oz.CaptureStart{Kind: oz.CaptureInstant, At: "2026-12-10T18:02:11-05:00", TimeZone: "America/New_York"},
+		DurationMs:   18200,
+		ClockSynced:  true,
+	})
 // res.ChunkID, res.Duplicate
 ```
 
@@ -94,7 +96,7 @@ res, err := client.Audio.Upload(ctx, f, oz.AudioMeta{
 </Tabs>
 
 ```json title="200 OK"
-{ "chunk_id": "chk_01JHQ7Z3V8M2X0EXAMPLE", "duplicate": false }
+{ "chunk_id": "00000000-0000-4000-8000-00000000000a", "duplicate": false }
 ```
 
 ## Time
@@ -102,13 +104,13 @@ res, err := client.Audio.Upload(ctx, f, oz.AudioMeta{
 `capture_start` says when recording began. Send an instant with an offset when you can:
 
 ```json
-{ "kind": "instant", "at": "2027-01-14T18:02:11-05:00", "time_zone": "America/New_York" }
+{ "kind": "instant", "at": "2026-12-10T18:02:11-05:00", "time_zone": "America/New_York" }
 ```
 
 A device that only knows its wall clock sends a local time and its zone:
 
 ```json
-{ "kind": "local", "at": "2027-01-14T18:02:11", "time_zone": "America/New_York" }
+{ "kind": "local", "at": "2026-12-10T18:02:11", "time_zone": "America/New_York" }
 ```
 
 Set `clock_synced` to `false` when the clock was not synced at capture. The runtime stores the chunk and records that its time came from an unsynced clock. A malformed time never rejects the upload: the runtime assumes the chunk was sent as soon as it ended. The runtime derives the day a chunk belongs to from this time and your runtime's time zone.

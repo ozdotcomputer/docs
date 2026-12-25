@@ -1,6 +1,6 @@
 ---
 title: Developer section
-description: Devices, tokens, MCP connection details and usage for your runtime, inside the shared app.
+description: Devices, tokens, MCP details and usage for your runtime, inside the Oz app.
 sidebar:
   badge:
     text: Planned
@@ -9,35 +9,22 @@ sidebar:
 
 import Status from "../../components/Status.astro";
 
-The developer section lives inside the same app your team uses, under **Developer**. It shows for builder runtimes, and only runtime admins can add or revoke devices.
+The developer section will live inside the Oz app and show for builder runtimes.
 
-<Status state="planned" />
+<Status state="planned" lead="Not built yet.">
+  Until it ships, we create your device tokens with you. Ask in the [builder Discord](https://discord.gg/BMjMadg2V2).
+</Status>
 
-## Devices
+## What it will do
 
-| Column | Meaning |
+| Part | What you will be able to do |
 | --- | --- |
-| Name | What you called it, for example `studio` or `laptop` |
-| Last seen | Time of the last heartbeat or upload |
-| Client | The `User-Agent` it last sent, for example `pi-mic/0.3.0` or `sdk-ts/1.0.2` |
-| Status | Online, offline, revoked, or **Update needed** when a cutoff is announced for its client version |
+| Devices | Add a device and copy its token, see when it was last seen, replace a token or revoke the device |
+| MCP connection | Copy the MCP URL and setup steps for your agent |
+| Usage | See audio hours, turns stored and spend for the month against your included credit |
 
-**Add device** asks for a name and returns the runtime URL and a token like `ozd_...`. The token is shown once. We store only a hash, so a lost token cannot be shown again: add the device again or rotate it.
+The device API behind it already runs on hosted runtimes: one device can hold more than one token, so you will be able to replace a token without downtime. See [Device tokens](/guides/device-tokens/).
 
-**Rotate** mints a new token for the same device and keeps the old one working until you press **Revoke old token**, so you can update the device first.
+## Spend alerts
 
-**Revoke** stops the token on the next request. The device's earlier turns stay.
-
-## MCP connection
-
-The MCP URL for your runtime, and copy-paste setup for Claude, Cursor and a generic MCP client. Below it, the clients that have signed in, who signed them in, and their scope (`read` in the preview). See [MCP](/mcp/).
-
-## Usage
-
-For the current month: hours of audio received, turns stored, model spend against the included $300 credit, and the last 24 hours by device. Spend alerts go to runtime admins at $15 a day and $250 a month.
-
-| Metric | Where it comes from |
-| --- | --- |
-| Audio hours | Accepted `/v1/audio` chunks, by `duration_ms` |
-| Turns | Turns stored from audio and from `/v1/transcripts` |
-| Spend | Transcription, chat and background model calls, estimated per call |
+These work today without the developer section. If your runtime's estimated spend passes $15 in a day or $250 in a month, we email everyone in your runtime. Nothing pauses on its own.

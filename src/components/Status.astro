@@ -1,6 +1,5 @@
 ---
-// Marks how real a page is. Everything on this site is a preview mock until the
-// preview opens; this says which parts already run on hosted runtimes.
+// Marks how real a page is: live, being built, or only planned.
 import { type PieceState, stateLabel } from "../data/status";
 
 interface Props {
@@ -14,7 +13,7 @@ const { state, lead: leadOverride } = Astro.props;
 const lead: Record<PieceState, string> = {
   shipped: "Live on hosted runtimes today.",
   building: "Being built now. Names and fields on this page can still change.",
-  planned: "Not built yet. This page shows what we plan to ship, so you can tell us if it works for you.",
+  planned: "Not built yet.",
 };
 ---
 

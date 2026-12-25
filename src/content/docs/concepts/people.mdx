@@ -22,7 +22,7 @@ Each person can have nicknames and pronouns. Agents should use them the way your
 ## How a turn gets a speaker
 
 1. The transcription gets your group's names with each chunk.
-2. It labels each line with a name, or leaves it uncertain.
+2. A provider that can name speakers labels each line, or leaves it uncertain. The builder default, AssemblyAI, leaves every line uncertain.
 3. Oz links the line to a person only when the label matches exactly one member or known person.
 4. Anything else stays uncertain, with `speakerKnown: false`.
 

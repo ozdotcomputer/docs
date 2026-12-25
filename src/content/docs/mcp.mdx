@@ -1,6 +1,6 @@
 ---
 title: MCP reference
-description: The oz MCP server. URL, sign-in, tools and scopes.
+description: The oz MCP server. URL, sign-in, tools and limits.
 ---
 
 import { Code } from "@astrojs/starlight/components";
@@ -8,29 +8,25 @@ import Status from "../../components/Status.astro";
 
 export const mcpUrl = "https://gateway.ozishome.com/mcp";
 
-Your runtime runs an MCP server named `oz`. An agent connected to it can read what your group said out loud, what came of each day, open list entries, the calendar, notes and routine outputs, and who is in the group. It cannot change anything: every tool is read-only in the preview.
+Your runtime runs an MCP server named `oz`. A connected agent can read what your group said out loud, what came of each day, open list entries, the calendar, notes and routine outputs, and who is in the group.
 
-<Status state="shipped">
-  The server, its tools, the gateway URL below and the OAuth sign-in are live. Showing the URL and signed-in clients in the developer section is planned.
-</Status>
+<Status state="shipped" lead="Live on hosted runtimes today, read only." />
 
 ## The URL
 
-One URL for every runtime. You sign in, and the gateway sends your agent to your own runtime. The developer section shows it too, under **MCP connection**.
+One URL for every runtime. You sign in, and the gateway sends your agent to your own runtime.
 
 <Code lang="txt" code={mcpUrl} />
 
-It is a Streamable HTTP endpoint. Your agent signs in through OAuth 2.1 with dynamic client registration, so there is no key to paste.
+It is a Streamable HTTP endpoint. Your agent signs in through OAuth 2.1 and registers itself, so there is no key to paste.
 
 ## Connect an agent
 
-Step-by-step setup for each agent is in [Using agents with Oz](/agents/): [Claude](/agents/claude/), [Claude Code](/agents/claude-code/), [ChatGPT](/agents/chatgpt/), [Cursor](/agents/cursor/), [Grok](/agents/grok/), [Muse](/agents/muse/), [other agents](/agents/other/) and [your own agent](/agents/own-agent/).
+Steps for each agent are in [Using agents with Oz](/agents/): [Claude](/agents/claude/), [Claude Code](/agents/claude-code/), [ChatGPT](/agents/chatgpt/), [Cursor](/agents/cursor/), [Grok](/agents/grok/), [other agents](/agents/other/) and [your own agent](/agents/own-agent/).
 
 ## Who the agent acts as
 
 The agent reads as the person who signed in. It sees what that person can see in the app: shared lists and their own private lists, the group's calendar and their own, and so on. Device tokens never work on the MCP, and MCP tokens never work on `/v1`.
-
-Signed-in clients show in **Settings**, **Connections**, where any member can revoke their own.
 
 ## Tools
 
@@ -39,7 +35,7 @@ Signed-in clients show in **Settings**, **Connections**, where any member can re
 | `check_in` | Who you are helping, who is in the group, the time zone and today, and open list entries. Call it first. |
 | `search_turns` | Search what was said over a day or a range of up to 31 days. Filter by `person`. Pages with `afterTurnId`. |
 | `get_turn_context` | The exact lines around one turn: 8 before and 20 after by default |
-| `read_day` | Every scene of one day with its points (said, decided, asked, planned), each citing line ids |
+| `read_day` | Every scene of one day with its points, each citing line ids |
 | `list_scenes` | Stretches of conversation on a day, with who was in the room |
 | `read_scene` | Exact lines of one scene, with doubts about heard words and speakers |
 | `read_handoff` | A short overview of the day |
@@ -57,14 +53,23 @@ The server also sends instructions that tell your agent how to read the evidence
 >
 > **Agent** calls `check_in`, then `search_turns` with `query: "SSO"` and `from`/`to` covering the week, then `get_turn_context` on the hit.
 >
-> **Agent:** On Thursday Mira cut SSO from the March launch so magic links ship first, and Theo said he would move the SSO ticket to April. Nobody reopened it after that. (turns `trn_8841`, `trn_8842`)
+> **Agent:** On Thursday Mira cut SSO from the March launch so magic links ship first, and Theo said he would move the SSO ticket to April. Nobody reopened it after that.
 
-## Scopes
+## Coming next
 
-| Scope | Grants | When |
-| --- | --- | --- |
-| `read` | Every tool above | Now |
-| `lists:write` | Add and update list entries | Planned for Q2 |
-| `calendar:write` | Add and update calendar events | Later |
+<Status state="building" lead="Built, and not on hosted runtimes yet.">
+  These tools arrive with the next runtime release. Your agent will list them on its own when they do.
+</Status>
 
-Tokens carry a space-separated `scope` claim. One scope per resource, never per tool. Every write will be stored with the client and the member who allowed it, and shown to the group.
+| Tool | What it will do |
+| --- | --- |
+| `search_points` | Search summaries of what was said, by meaning as well as words, over any range |
+| `get_open_items` | What is still open, and what was settled in the last 14 days, with who owes it when that was said |
+| `whats_new` | What changed since the last call |
+| `add_list_entry`, `complete_list_entry`, `reopen_list_entry` | Change a list. Needs "Change lists" turned on for that agent |
+| `suggest_speaker_fix`, `suggest_word_fix` | Suggest who really said some lines, or what a word should have been. Needs "Suggest corrections" |
+| `suggest_item_close` | Suggest that an open item is done, wrong or dropped, with proof. Needs "Suggest corrections" |
+
+An agent will start with read access only. A member turns on "Change lists" or "Suggest corrections" for each agent in the app, under **Settings**, **Connections**, and can disconnect it there.
+
+A suggestion changes nothing by itself. It waits in the app until someone in the group says yes or no, and only a yes changes what agents read.

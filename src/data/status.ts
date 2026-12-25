@@ -13,20 +13,19 @@ export interface Piece {
   readonly note: string;
 }
 
-/** State of each preview piece as of 2026-12-19. One list feeds the status page. */
+/** State of each preview piece as of 2026-12-25. One list feeds the status page. */
 export const pieces: readonly Piece[] = [
-  { name: "/v1 device routes and problem+json errors", href: "/wire/", state: "shipped", note: "Bearer device credential, snake_case bodies, RFC 9457 errors." },
   { name: "POST /v1/audio: Ogg Opus, Ogg Vorbis, WAV, MP3", href: "/reference/audio/", state: "shipped", note: "Multipart upload, 14,000,000 byte cap." },
-  { name: "PUT /v1/device/heartbeat, GET /v1/device/config", href: "/reference/heartbeat/", state: "shipped", note: "Live. A device-neutral heartbeat body is proposed." },
-  { name: "MCP server oz with a read scope", href: "/mcp/", state: "shipped", note: "14 read-only tools behind gateway OAuth." },
-  { name: "@ozdotcomputer/sdk-effect 0.0.0", href: "/sdks/sdk-effect/", state: "shipped", note: "Problem types and deprecation headers only." },
-  { name: "POST /v1/transcripts with typed turns", href: "/reference/transcripts/", state: "building", note: "Replaces the loose transcript body." },
-  { name: "sdk-effect 1.0.0 and openapi/v1.json", href: "/sdks/sdk-effect/", state: "building", note: "Spec, fixtures and release assets." },
-  { name: "sdk-go", href: "/sdks/sdk-go/", state: "planned", note: "Generated from the spec. oz-pi moves onto it." },
-  { name: "sdk-ts", href: "/sdks/sdk-ts/", state: "planned", note: "Zero-dependency client generated from the spec." },
-  { name: "pi-mic template", href: "/templates/pi-mic/", state: "planned", note: "Capture, gate, Ogg Opus, offline queue." },
-  { name: "Device tokens (ozd_...) owned by your runtime", href: "/guides/device-tokens/", state: "planned", note: "Shown once, revocable, no Ops step." },
-  { name: "Developer section in the app", href: "/developer-section/", state: "planned", note: "Devices, MCP connection, usage, client versions." },
-  { name: "Client versions and the 426 cutoff", href: "/reference/versioning/", state: "planned", note: "User-Agent with a version required; 426 only after an announced cutoff." },
-  { name: "Builder runtimes from the waitlist", href: "/", state: "planned", note: "One hosted runtime per builder." },
+  { name: "POST /v1/transcripts with typed turns", href: "/reference/transcripts/", state: "shipped", note: "1 to 500 turns a chunk. Safe to retry." },
+  { name: "PUT /v1/device/heartbeat, GET /v1/device/config", href: "/reference/heartbeat/", state: "shipped", note: "A device-neutral heartbeat body is still being designed." },
+  { name: "sdk-effect 1.1.0, OpenAPI spec and fixtures", href: "/sdks/sdk-effect/", state: "shipped", note: "On npm and as GitHub release assets." },
+  { name: "sdk-ts 1.0.1", href: "/sdks/sdk-ts/", state: "shipped", note: "On npm. No dependencies." },
+  { name: "sdk-go 1.0.0", href: "/sdks/sdk-go/", state: "shipped", note: "Standard library only." },
+  { name: "Device tokens (ozd_...)", href: "/guides/device-tokens/", state: "shipped", note: "We create them for you until the developer section ships." },
+  { name: "MCP server: 14 read tools", href: "/mcp/", state: "shipped", note: "OAuth sign-in through the gateway." },
+  { name: "MCP: list changes, suggested fixes, open items, what's new", href: "/mcp/#coming-next", state: "building", note: "Built. Reaches hosted runtimes with the next release." },
+  { name: "Builder runtimes from the waitlist", href: "/overview/", state: "building", note: "We set each one up by hand." },
+  { name: "Developer section in the app", href: "/developer-section/", state: "planned", note: "Add devices and tokens yourself, see usage." },
+  { name: "pi-mic template", href: "/templates/pi-mic/", state: "planned", note: "Capture, speech gate, Ogg Opus, offline queue." },
+  { name: "Client versions and the 426 cutoff", href: "/reference/versioning/", state: "planned", note: "426 only after an announced cutoff." },
 ];

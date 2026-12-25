@@ -1,10 +1,6 @@
 ---
 title: Bring your own transcription
 description: Send turns you transcribed yourself, with timing, speaker hints and confidence.
-sidebar:
-  badge:
-    text: In progress
-    variant: caution
 ---
 
 import Status from "../../../components/Status.astro";
@@ -13,7 +9,7 @@ If you already run speech-to-text, on the device or in your own service, send th
 
 Pick one path per chunk. Either you send the full transcript and vouch that it is right, or you send the audio to [`/v1/audio`](/reference/audio/) and the runtime transcribes it. Sending your own text for audio you also uploaded is not supported.
 
-<Status state="building" />
+<Status state="shipped" />
 
 ## One chunk per request
 
@@ -21,7 +17,7 @@ A chunk is one stretch of capture. It has a start time, a duration and the turns
 
 ```json
 {
-  "capture_start": { "kind": "instant", "at": "2027-01-14T18:02:11-05:00", "time_zone": "America/New_York" },
+  "capture_start": { "kind": "instant", "at": "2026-12-10T18:02:11-05:00", "time_zone": "America/New_York" },
   "duration_ms": 8400,
   "clock_synced": true,
   "transcriber": { "provider": "whisper", "model": "large-v3" },
@@ -61,7 +57,7 @@ Text-only chunks skip the runtime's audio check for live talk versus TV, music o
 | --- | --- |
 | `speech` | People talking in the room. The default when `kind` is missing. |
 | `media` | TV, radio, video calls on speaker, music with lyrics |
-| `noise` | Anything your transcriber turned into words that nobody said |
+| `noise` | Anything your transcriber turned into words that nobody said. Dropped, not stored |
 
 If you cannot tell, send the audio to [`/v1/audio`](/reference/audio/) instead of your text, and the runtime runs the check itself.
 
@@ -73,4 +69,4 @@ If you cannot tell, send the audio to [`/v1/audio`](/reference/audio/) instead o
 
 ## Re-sending
 
-Send a failed chunk again with exactly the same body. The runtime recognizes the chunk by `capture_start` and `stream`. The same body answers `duplicate: true` with the original `chunk_id`. A different body answers [`409 conflict`](/problems/conflict/) and stores nothing: corrections are not supported in v1, and the runtime will not keep two versions of the same stretch of talk. See [Retries and duplicates](/guides/retries/).
+Send a failed chunk again with exactly the same body. The runtime recognizes the chunk by device, `capture_start` and `stream`. The same body answers `duplicate: true` with the original `chunk_id`. A different body answers [`409 conflict`](/problems/conflict/) and stores nothing: corrections are not supported in v1, and the runtime will not keep two versions of the same stretch of talk. See [Retries and duplicates](/guides/retries/).

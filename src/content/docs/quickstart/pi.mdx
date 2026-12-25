@@ -1,97 +1,48 @@
 ---
 title: Quickstart with a Pi
-description: Pair a Raspberry Pi mic with your runtime and ask your agent what it heard.
+description: Use a Raspberry Pi as a mic for your runtime. What works today and what is coming.
 sidebar:
   badge:
     text: Planned
     variant: note
 ---
 
-import { Steps } from "@astrojs/starlight/components";
 import Status from "../../../components/Status.astro";
 
-You will set up a Raspberry Pi as an always-on mic, talk near it, and ask your agent what it heard. About 30 minutes, most of it flashing the SD card.
+The plan is a Raspberry Pi in the room that you set up once: flash a card, install [`pi-mic`](/templates/pi-mic/), paste a device token, and talk.
 
-<Status state="planned">
-  `pi-mic`, the developer section and `ozd_` tokens are planned. The `/v1/audio` upload the Pi uses is shipped.
+<Status state="planned" lead="pi-mic is not published yet.">
+  This page gets its install steps when it is. The API it will use is live, so you can record and upload from a Pi with your own code today.
 </Status>
 
-## What you need
+## Hardware to plan for
 
-- A Raspberry Pi 4 or 5 with 2 GB of RAM or more, and a 16 GB or larger SD card.
-- A USB mic. We test with the ReSpeaker XVF3800 4-mic array. Any USB mic that shows in `arecord -l` works, with worse pickup across a room.
-- Wi-Fi or Ethernet, and the clock synced over NTP. `pi-mic` does not upload until the clock is synced.
-- A runtime invite, accepted.
+- A Raspberry Pi 4 or 5.
+- A USB mic. Our own devices use the ReSpeaker XVF3800 4-mic array. A basic USB mic works for a small room, with worse pickup across it.
+- Wi-Fi or Ethernet, and a clock synced over NTP.
 
-<Steps>
+## Try it today
 
-1. **Add the device.**
+Record ten seconds on a Pi, or on any Linux machine with a mic, and upload it. You need `alsa-utils`, `ffmpeg`, `jq`, your runtime URL and a [device token](/guides/device-tokens/).
 
-   In the app, open **Developer**, then **Devices**, then **Add device**. Name it after the room, for example `studio`. Copy the token and the runtime URL. The token is shown once.
+```sh
+START=$(date --iso-8601=seconds)
+arecord -f S16_LE -r 16000 -c 1 -d 10 clip.wav
+ffmpeg -loglevel error -y -i clip.wav -c:a libopus -b:a 32k clip.ogg
 
-2. **Flash and boot the Pi.**
+META=$(jq -nc --arg sha "$(sha256sum clip.ogg | cut -d' ' -f1)" --arg at "$START" '{
+  content_sha256: $sha,
+  capture_start: { kind: "instant", at: $at },
+  duration_ms: 10000,
+  clock_synced: true
+}')
 
-   Use Raspberry Pi Imager with Raspberry Pi OS Lite (64-bit). Set a hostname, your Wi-Fi and SSH in the imager's settings. Plug in the mic, boot, and SSH in.
+curl -s -X POST "$OZ_RUNTIME_URL/v1/audio" \
+  -H "Authorization: Bearer $OZ_DEVICE_TOKEN" \
+  -F "audio=@clip.ogg;type=audio/ogg" \
+  -F "meta=$META;type=application/json"
+```
 
-3. **Install `pi-mic`.**
+You get a `chunk_id` back. The runtime transcribes in the background, so give it a minute, then [ask your agent](/agents/) what it heard. If no turns show, the runtime may have judged the clip to be noise or a video rather than people talking.
 
-   ```sh
-   curl -fsSL https://github.com/ozdotcomputer/pi-mic/releases/latest/download/install.sh | sh
-   ```
-
-   The script installs one binary, a systemd unit and `/etc/pi-mic/config.toml`. Read it first if you prefer: it is in the repo.
-
-4. **Paste the token.**
-
-   ```sh
-   sudo pi-mic configure
-   ```
-
-   ```txt
-   Runtime URL: https://<your-runtime-host>
-   Device token: ozd_EXAMPLE_TOKEN_DO_NOT_USE_0000000000000000
-   Checking... ok. This is device "studio".
-   Mic: XVF3800 (card 2). Level check: speak now... ok.
-   Started pi-mic.service.
-   ```
-
-   `configure` calls [`GET /v1/device/config`](/reference/config/) to check the token, then starts the service.
-
-5. **Talk near the mic.**
-
-   Have a short conversation, then wait a minute. `pi-mic` uploads a chunk when speech stops, and the runtime transcribes it in the background.
-
-   ```sh
-   pi-mic status
-   ```
-
-   ```txt
-   runtime    https://<your-runtime-host>   ok (heartbeat 12s ago)
-   clock      synced (offset 4 ms)
-   queue      0 waiting, 3 sent today
-   last chunk 41 s ago, 18.2 s of audio, accepted
-   ```
-
-6. **See it in the app.**
-
-   Turns show in the app a few seconds to a minute after upload. The **Devices** page shows `studio` as online with its `pi-mic` version.
-
-7. **Ask your agent.**
-
-   [Connect your agent](/agents/), then ask about something you just said:
-
-   > What did we just say about the demo?
-
-</Steps>
-
-## If nothing shows up
-
-| `pi-mic status` says | What to do |
-| --- | --- |
-| `runtime ... 401` | The token was revoked or mistyped. Add the device again and run `sudo pi-mic configure`. |
-| `clock not synced` | Check NTP: `timedatectl`. Chunks wait in the queue and upload once the clock syncs. |
-| `queue N waiting` and growing | The Pi cannot reach the runtime. Chunks stay on disk and upload in order when it can. |
-| `last chunk ... rejected 415` | The mic delivers a format the encoder did not expect. Open an issue with `pi-mic doctor` output. |
-| Chunks accepted, no turns | Transcription runs in the background. Give it a minute. If turns never show, the audio may have been judged as media or noise. |
-
-Logs: `journalctl -u pi-mic -f`.
+To keep a mic running all day you also need a speech gate and a queue for when the network drops. [Send audio](/guides/send-audio/) covers both.

@@ -20,6 +20,8 @@ Any MCP client that speaks Streamable HTTP and the MCP authorization spec can us
 
 An unauthenticated request gets `401` with a `WWW-Authenticate` header that points at the protected resource metadata. From there your client finds the authorization server, registers itself, and sends the person to sign in in a browser. Tokens act as the person who signed in.
 
+An access token lasts 24 hours. The token response also has a refresh token, which lasts 90 days and is replaced each time you use it. Refresh before the access token expires and store the new refresh token, or the person has to sign in again.
+
 ## TypeScript
 
 ```ts

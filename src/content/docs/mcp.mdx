@@ -30,20 +30,55 @@ The agent reads as the person who signed in. It sees what that person can see in
 
 ## Tools
 
-| Tool | What it does |
-| --- | --- |
-| `check_in` | Who you are helping, who is in the group, the time zone and today, and open list entries. Call it first. |
-| `search_turns` | Search what was said over a day or a range of up to 31 days. Filter by `person`. Pages with `afterTurnId`. |
-| `get_turn_context` | The exact lines around one turn: 8 before and 20 after by default |
-| `read_day` | Every scene of one day with its points, each citing line ids |
-| `list_scenes` | Stretches of conversation on a day, with who was in the room |
-| `read_scene` | Exact lines of one scene, with doubts about heard words and speakers |
-| `read_handoff` | A short overview of the day |
-| `get_list_entries` | Entries on the lists this person can see. Open by default; `status` for done or dropped |
-| `get_calendar_events` | Calendar events for a day or a range |
-| `get_people` | Who is in the group: names, nicknames, pronouns, relationships. No dates of birth or contact details |
-| `list_artifacts`, `read_artifact` | Notes, saves, daily briefs and routine outputs |
-| `list_routines`, `read_routine_run` | Scheduled routines and the full output of a run |
+All 14 tools only read. Days are `YYYY-MM-DD` in your group's time zone. `search_turns`, `read_day`, `read_handoff`, `list_scenes` and `get_calendar_events` use today when you leave the day out.
+
+### Start here
+
+| Tool | What it returns | Parameters |
+| --- | --- | --- |
+| `check_in` | Who you are helping, who is in the group, the time zone and today, and up to 15 open list entries. Call it first. | None |
+| `get_people` | Names, nicknames, pronouns and relationships. No dates of birth, notes, email addresses or login details | None |
+
+### What was said
+
+| Tool | What it returns | Parameters |
+| --- | --- | --- |
+| `search_turns` | Up to 25 matching turns, in time order | `query` (required), `person`, `day`, or `from` and `to`, `afterTurnId` |
+| `get_turn_context` | The exact lines around one turn on the same day: 8 before and 20 after by default, 40 at most each way | `turnId` (required), `before`, `after` |
+
+`search_turns` covers up to 31 days in one call. Plain words must all match. Put a phrase in double quotes to match it as written. `OR`, `AND` and `-` work too. Pass who spoke in `person`, not in `query`.
+
+A search hit is one line out of a conversation. Open it with `get_turn_context` before you rely on it: the decision often comes a few lines later. When `speakerKnown` is false, Oz is not sure who spoke.
+
+### What came of a day
+
+| Tool | What it returns | Parameters |
+| --- | --- | --- |
+| `read_day` | Every scene of one day with its points: what was said, decided, asked or planned. Each point cites its line ids | `day`, `afterSceneKey` |
+| `read_handoff` | A short overview of the day | `day` |
+| `list_scenes` | Each scene's time, label, line count, who was in the room and who was mentioned | `day` |
+| `read_scene` | The exact lines of one scene, with doubts about heard words and speakers | `sceneKey` (required), `day`, `afterTurnId` |
+
+Use `read_day` for a whole-day question. In `read_scene`, pass `day` too when the same scene key exists on more than one day. A scene with `pointsWritten: false` has no points yet, so read its lines with `read_scene`. Lines with `media: true` came from a TV, video or speaker, not from someone in the group.
+
+### Lists, calendar, notes and routines
+
+| Tool | What it returns | Parameters |
+| --- | --- | --- |
+| `get_list_entries` | The lists this person can see, and up to 40 entries a page. Open entries by default | `listId`, `status` (`open`, `done`, `dropped`, `dismissed`), `afterEntryId` |
+| `get_calendar_events` | The group's events, this person's own events and their connected calendars, over up to 31 days | `day`, or `from` and `to`, `afterEventId` |
+| `list_artifacts` | Notes, saves, routine outputs and daily briefs, newest first, with a short summary each | `day`, `kind` (`note`, `save`, `routine`, `daily`, `evening_brief`), `afterArtifactId` |
+| `read_artifact` | The full text of one artifact | `id` (required), `offset` |
+| `list_routines` | What each routine does, when it runs and its latest five runs | `afterRoutineKey` |
+| `read_routine_run` | The full output of one run | `routineKey` and `runId` (required), `offset` |
+
+### Paging
+
+Long reads come in pages. When a result has a `nextAfter…` value, call the same tool again with the same arguments and pass that value as the matching `after…` argument. `nextAfterTurnId` goes back as `afterTurnId`, for example. In `read_artifact` and `read_routine_run`, `body.nextOffset` goes back as `offset`. Stop when the value is null.
+
+One page is not the full answer. An error about a range that is too long is not an empty result: ask for fewer days.
+
+## Instructions for your agent
 
 The server also sends instructions that tell your agent how to read the evidence: what was heard is not fact, check who said it, a later clear decision wins over an earlier tentative one, and say "it sounded like" when unsure. Keep them in your agent's context.
 
@@ -58,18 +93,47 @@ The server also sends instructions that tell your agent how to read the evidence
 ## Coming next
 
 <Status state="building" lead="Built, and not on hosted runtimes yet.">
-  These tools arrive with the next runtime release. Your agent will list them on its own when they do.
+  Everything in this section arrives with the next release. Your agent will list the new tools on its own when they do.
 </Status>
 
-| Tool | What it will do |
-| --- | --- |
-| `search_points` | Search summaries of what was said, by meaning as well as words, over any range |
-| `get_open_items` | What is still open, and what was settled in the last 14 days, with who owes it when that was said |
-| `whats_new` | What changed since the last call |
-| `add_list_entry`, `complete_list_entry`, `reopen_list_entry` | Change a list. Needs "Change lists" turned on for that agent |
-| `suggest_speaker_fix`, `suggest_word_fix` | Suggest who really said some lines, or what a word should have been. Needs "Suggest corrections" |
-| `suggest_item_close` | Suggest that an open item is done, wrong or dropped, with proof. Needs "Suggest corrections" |
+### More to read
 
-An agent will start with read access only. A member turns on "Change lists" or "Suggest corrections" for each agent in the app, under **Settings**, **Connections**, and can disconnect it there.
+| Tool | What it will return | Parameters |
+| --- | --- | --- |
+| `search_points` | Summaries of what was said, found by meaning as well as words, over any range. 20 by default, 50 at most | `query` (required), `person`, `from`, `to`, `limit` |
+| `get_open_items` | Plans, asks, promises and appointments still open, and what was settled in the last 14 days, with who owes each one when that is known | `lessCertain`, `afterItemNum` |
+| `whats_new` | What changed since the last call. Keep `nextCursor` and pass it as `cursor` next time. Changes are kept for 90 days | `cursor` or `since` |
 
-A suggestion changes nothing by itself. It waits in the app until someone in the group says yes or no, and only a yes changes what agents read.
+`check_in` will also return what people said comes first for the group, in their words, and the words Oz is known to hear wrong.
+
+A point or an open item is Oz's own summary and can be wrong. Open its lines with `get_turn_context` before you state it as fact.
+
+### Changing lists
+
+These need **Change lists** turned on for that agent.
+
+| Tool | What it will do | Parameters |
+| --- | --- | --- |
+| `add_list_entry` | Add an entry in the person's name. It cannot set reminders | `listId` and `title` (required), `body`, `dueDay`, `lineIds`, `allowDuplicate`, `requestKey` |
+| `complete_list_entry` | Mark an entry done | `entryId` (required), `requestKey` |
+| `reopen_list_entry` | Open a finished entry again | `entryId` (required), `requestKey` |
+
+Send a new `requestKey` with each change and the same one when you retry it. A repeat returns the first result and writes nothing. If a list needs approval, the entry waits in an Inbox and the result says `waitingForApproval: true`.
+
+An agent should change a list only when the person asks for it, never because a line sounded like a task.
+
+### Suggesting corrections
+
+These need **Suggest corrections** turned on for that agent.
+
+| Tool | What it will do | Parameters |
+| --- | --- | --- |
+| `suggest_speaker_fix` | Suggest who really said up to 10 lines | `lineIds` and `speaker` (required), `reason` |
+| `suggest_word_fix` | Suggest what a word or short phrase should have been | `heard`, `meaning` and `lineIds` (required), `reason` |
+| `suggest_item_close` | Suggest that an open item is over | `itemNum`, `as` (`done`, `wrong`, `dropped`) and `proof` (required), `link` |
+
+A suggestion changes nothing by itself. It waits in the app for up to 14 days until someone in the group says yes or no, and only a yes changes what agents read.
+
+### Permissions
+
+Every agent will start with read access only. You turn on **Change lists** or **Suggest corrections** for each agent in the app, under **Settings**, **Connections**, and can disconnect it there. A switch applies from the agent's next call, so there is no need to reconnect. Until it is on, those tools return an error that names the switch.

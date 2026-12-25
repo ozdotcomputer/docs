@@ -1,41 +1,32 @@
 ---
 title: Edge device templates
-description: Open templates for the mic in the room. Fork one, or build your own against the /v1 wire.
+description: Open templates for the mic in the room, and how to build your own against the /v1 API.
+sidebar:
+  badge:
+    text: Planned
+    variant: note
 ---
 
-import { LinkCard } from "@astrojs/starlight/components";
 import Status from "../../../components/Status.astro";
 
-An edge device is whatever sits in the room and listens: a Raspberry Pi with a mic array today, other boards and a desktop app later. A template is a working, open device you can run as is or fork.
+An edge device is whatever sits in the room and listens. A template will be a working, open device you can run as is or fork.
 
-<Status state="planned" lead="Not built yet.">
-  The first template, `pi-mic`, is planned for the preview. The others come after it.
+<Status state="planned" lead="No template is published yet.">
+  The first will be [`pi-mic`](/templates/pi-mic/) for the Raspberry Pi. An ESP32 board and a desktop app come after the preview.
 </Status>
 
-## What every template does
+## Build your own today
+
+Anything that can make an HTTPS request can be an edge device. These are the jobs it has:
 
 | Job | How |
 | --- | --- |
 | Capture | 16 kHz mono from the device's mic |
-| Gate | Keeps speech and drops silence, so an empty room costs nothing |
-| Encode | Ogg Opus at 32 kbit/s VBR |
-| Queue | Writes each chunk to disk and keeps it until the runtime answers `200` |
+| Gate | Keep speech and drop silence, so an empty room costs nothing |
+| Encode | Ogg Opus at 32 kbit/s |
+| Queue | Write each chunk to disk and keep it until the runtime answers `200` |
 | Upload | [`POST /v1/audio`](/reference/audio/), oldest first, with backoff |
-| Wait for the clock | No uploads until the clock is synced |
-| Authenticate | One [device token](/guides/device-tokens/) in its config |
+| Wait for the clock | Hold uploads until the clock is synced |
+| Authenticate | One [device token](/guides/device-tokens/) |
 
-Audio goes only to the runtime the device is paired with.
-
-## Templates
-
-<LinkCard title="pi-mic" href="/templates/pi-mic/" description="Raspberry Pi 4 or 5 with a USB mic. MIT. Planned for the preview." />
-
-| Template | State |
-| --- | --- |
-| `pi-mic` (Raspberry Pi) | Planned for the preview |
-| ESP32-S3 board | After the preview |
-| Desktop app | After the preview |
-
-## Build your own
-
-Anything that can make an HTTPS request can be an edge device. Follow the same jobs as the table above, upload with [`sdk-go`](/sdks/sdk-go/), [`sdk-ts`](/sdks/sdk-ts/) or plain HTTP, and read [Send audio](/guides/send-audio/) and [Retries and duplicates](/guides/retries/). Name your device in the `User-Agent` (`my-mic/0.1.0`) so it shows up in the developer section.
+Use [`sdk-go`](/sdks/sdk-go/), [`sdk-ts`](/sdks/sdk-ts/) or plain HTTP. Read [Send audio](/guides/send-audio/) and [Retries and duplicates](/guides/retries/) first.

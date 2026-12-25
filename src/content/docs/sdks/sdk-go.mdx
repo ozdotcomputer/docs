@@ -1,20 +1,16 @@
 ---
 title: sdk-go
-description: Go client for the /v1 wire. The same code pi-mic and our own Pis use.
-sidebar:
-  badge:
-    text: Planned
-    variant: note
+description: Go client for the /v1 API. Standard library only.
 ---
 
 import Status from "../../../components/Status.astro";
 
-A Go client generated from `openapi/v1.json`. Our own Pi software and `pi-mic` upload through it, so it is the most exercised client we ship.
+A Go client with no dependencies outside the standard library. Its types are tested against the [OpenAPI spec](/api/). It needs Go 1.26 or later.
 
-<Status state="planned" />
+<Status state="shipped" lead="v1.0.0 is tagged." />
 
 ```sh
-go get github.com/ozdotcomputer/sdk-go@latest
+go get github.com/ozdotcomputer/sdk-go
 ```
 
 ## Create a client
@@ -22,47 +18,42 @@ go get github.com/ozdotcomputer/sdk-go@latest
 ```go
 import oz "github.com/ozdotcomputer/sdk-go"
 
-client := oz.NewClient(
-	os.Getenv("OZ_RUNTIME_URL"),
-	os.Getenv("OZ_DEVICE_TOKEN"),
-	oz.WithUserAgent("my-recorder/0.4.1"), // prepended to sdk-go/x.y.z
-	oz.WithHTTPClient(&http.Client{Timeout: 30 * time.Second}),
-	oz.WithRetry(oz.Retry{MaxAttempts: 6}),
-)
+client, err := oz.New(os.Getenv("OZ_RUNTIME_URL"), os.Getenv("OZ_DEVICE_TOKEN"))
 ```
+
+The URL must be `https`, except for `localhost`. The default timeout is two minutes, sized for an audio upload on a slow link. Pass `oz.WithHTTPClient` to use your own `*http.Client`.
 
 ## Calls
 
 | Method | Endpoint |
 | --- | --- |
-| `client.Audio.Upload(ctx, r io.Reader, meta)` | [`POST /v1/audio`](/reference/audio/) |
-| `client.Transcripts.Create(ctx, chunk)` | [`POST /v1/transcripts`](/reference/transcripts/) |
-| `client.Device.Heartbeat(ctx, status)` | [`PUT /v1/device/heartbeat`](/reference/heartbeat/) |
-| `client.Device.Config(ctx)` | [`GET /v1/device/config`](/reference/config/) |
+| `client.UploadAudio(ctx, audio, meta)` | [`POST /v1/audio`](/reference/audio/) |
+| `client.SendTranscripts(ctx, chunk)` | [`POST /v1/transcripts`](/reference/transcripts/) |
+| `client.SendHeartbeat(ctx, status)` | [`PUT /v1/device/heartbeat`](/reference/heartbeat/) |
+| `client.DeviceConfig(ctx)` | [`GET /v1/device/config`](/reference/config/) |
 
-## Errors
+`UploadAudio` fills in `content_sha256` for you.
 
-Problem responses come back as `*oz.Problem`.
+## Errors and retries
+
+A non-2xx answer is an `*oz.Error`. Branch on `Code`, never on `Title` or `Detail`.
 
 ```go
-res, err := client.Transcripts.Create(ctx, chunk)
-var p *oz.Problem
-switch {
-case errors.As(err, &p) && p.Code == oz.CodePayloadTooLarge:
-	// Split the chunk.
-case errors.As(err, &p) && p.Code == oz.CodeUpgradeRequired:
-	log.Printf("update to %s", p.MinimumVersion)
-case err != nil:
-	return err
+res, err := client.SendTranscripts(ctx, chunk)
+var apiErr *oz.Error
+if errors.As(err, &apiErr) && apiErr.Code == oz.CodeConflict {
+	// The runtime already has this chunk with a different body. Do not retry.
 }
 ```
 
-`oz.IsRetryable(err)` reports whether the queue should keep the chunk and try later.
+`Error()` names the route, status and code and never quotes the response body, so it is safe to log.
 
-## Versions
+The client does not retry. Sending the same body again is always safe, so retry from your own queue. See [Retries and duplicates](/guides/retries/).
 
-Go tags never move. The module follows semver: `v1.x` for the `/v1` wire.
+## What it sends
+
+Only what you pass it, to the URL you give, with a `User-Agent` of `sdk-go/<version>`. No telemetry. See [What we collect](/what-we-collect/).
 
 ## Source
 
-[github.com/ozdotcomputer/sdk-go](https://github.com/ozdotcomputer/sdk-go), Apache 2.0. Generated code: change the spec in `sdk-effect`. Sends `User-Agent: sdk-go/1.0.0` and nothing else about you. See [What we collect](/what-we-collect/).
+[github.com/ozdotcomputer/sdk-go](https://github.com/ozdotcomputer/sdk-go), Apache 2.0. Tags never move.

@@ -1,0 +1,45 @@
+---
+title: How it fits together
+description: From a runtime invite to an agent that can read what your mic heard.
+---
+
+import { CardGrid, LinkCard } from "@astrojs/starlight/components";
+import Status from "../../components/Status.astro";
+
+Oz has three parts you touch as a builder.
+
+- **Your runtime.** One hosted runtime per builder, set up by us from the waitlist. It stores what your devices send, transcribes audio, and answers your agents.
+- **A device.** Anything that can make an HTTPS request: your own code with [`sdk-ts`](/sdks/sdk-ts/), [`sdk-go`](/sdks/sdk-go/) or curl, sending audio or finished transcripts. A Raspberry Pi template, [`pi-mic`](/templates/pi-mic/), is planned.
+- **Your agent.** Claude, Cursor or your own agent signs in to your runtime over [MCP](/agents/) and reads what was said: turns, scenes, days, lists and people.
+
+<Status state="building" lead="The developer preview is invite only.">
+  The API, both SDKs and the MCP are live. We still set up each runtime and device token by hand. [Preview status](/status/) lists what is live and what is not. To get in, [request access](/#access).
+</Status>
+
+## The path
+
+1. **Accept the invite.** We create a runtime for you and email an invite. You sign in to the Oz app with your email.
+2. **Get a device token.** It starts with `ozd_` and is shown once. We create it with you for now. Later you will do this yourself in the [developer section](/developer-section/).
+3. **Send something.** Post a transcript or upload audio. Both use the [`/v1` API](/wire/).
+4. **See it in the app.** Transcripts show within seconds. Audio takes longer, because it is transcribed in the background.
+5. **Ask your agent.** Connect [your agent](/agents/), sign in, and ask what was said.
+
+## Two ways in
+
+| You have | Send it to | What the runtime does |
+| --- | --- | --- |
+| Audio from a mic | [`POST /v1/audio`](/reference/audio/) | Stores it, transcribes it, works out who spoke |
+| Text you transcribed yourself | [`POST /v1/transcripts`](/reference/transcripts/) | Stores the turns, treats your speaker names as hints |
+
+Both end up as the same turns, so your agent reads them the same way. The runtime decides who spoke. A speaker name you send is a hint, matched against the people in your runtime.
+
+## What you cannot do yet
+
+- **Change anything from an agent.** The MCP only reads today. List changes and suggested fixes [come next](/mcp/#coming-next).
+- **Call the API the app uses.** Only the four device endpoints are public.
+- **Run Oz yourself.** The runtime is closed for now.
+
+<CardGrid>
+  <LinkCard title="No hardware" href="/quickstart/no-hardware/" description="Send one transcript with curl, sdk-ts or sdk-go, and read it back." />
+  <LinkCard title="Using agents with Oz" href="/agents/" description="Connect Claude, ChatGPT, Cursor or your own agent." />
+</CardGrid>

@@ -37,12 +37,12 @@ Codes and titles never change within v1. New codes may be added: treat an unknow
 ## In the SDKs
 
 ```ts title="sdk-ts"
-import { OzProblem } from "@ozdotcomputer/sdk-ts";
+import { OzApiError } from "@ozdotcomputer/sdk-ts";
 
 try {
-  await oz.transcripts.create(chunk);
+  await oz.transcripts(chunk);
 } catch (err) {
-  if (err instanceof OzProblem && err.code === "payload_too_large") {
+  if (err instanceof OzApiError && err.code === "payload_too_large") {
     // Split the chunk and send the halves.
   }
   throw err;
@@ -50,8 +50,8 @@ try {
 ```
 
 ```go title="sdk-go"
-var p *oz.Problem
-if errors.As(err, &p) && p.Code == oz.CodePayloadTooLarge {
+var apiErr *oz.Error
+if errors.As(err, &apiErr) && apiErr.Code == oz.CodePayloadTooLarge {
 	// Split the chunk and send the halves.
 }
 ```

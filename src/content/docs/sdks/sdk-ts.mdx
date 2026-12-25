@@ -1,19 +1,13 @@
 ---
 title: sdk-ts
-description: Zero-dependency TypeScript client for the /v1 wire, generated from the spec.
-sidebar:
-  badge:
-    text: Planned
-    variant: note
+description: Zero-dependency TypeScript client for the /v1 API.
 ---
 
 import Status from "../../../components/Status.astro";
 
-A TypeScript client with no runtime dependencies. It runs on Node 22+, Bun, Deno, Cloudflare Workers and in the browser (but keep device tokens out of browsers). Generated from `openapi/v1.json`.
+A TypeScript client with no dependencies. Types are generated from the [OpenAPI spec](/api/). It needs Node 26 or later and also runs in Bun and Deno.
 
-<Status state="planned">
-  The npm package name is not final. `@ozdotcomputer/sdk-ts` is a placeholder.
-</Status>
+<Status state="shipped" lead="1.0.1 is on npm." />
 
 ```sh
 npm install @ozdotcomputer/sdk-ts
@@ -22,59 +16,52 @@ npm install @ozdotcomputer/sdk-ts
 ## Create a client
 
 ```ts
-import { OzClient } from "@ozdotcomputer/sdk-ts";
+import { createClient } from "@ozdotcomputer/sdk-ts";
 
-const oz = new OzClient({
-  baseUrl: process.env.OZ_RUNTIME_URL!, // https://<your-runtime-host>
-  token: process.env.OZ_DEVICE_TOKEN!,  // ozd_...
-  // Optional:
-  userAgent: "my-recorder/0.4.1",       // prepended to sdk-ts/x.y.z
-  retry: { maxAttempts: 6 },            // network errors, 429, 5xx
-  fetch: globalThis.fetch,              // bring your own
+const oz = createClient({
+  baseUrl: process.env.OZ_RUNTIME_URL ?? "", // https://<your-runtime-host>
+  token: process.env.OZ_DEVICE_TOKEN ?? "", // ozd_...
 });
 ```
+
+`baseUrl` must be `https`, except for `localhost`. Pass `fetch` to use your own.
 
 ## Calls
 
 | Method | Endpoint |
 | --- | --- |
-| `oz.audio.upload({ audio, meta })` | [`POST /v1/audio`](/reference/audio/) |
-| `oz.transcripts.create(chunk)` | [`POST /v1/transcripts`](/reference/transcripts/) |
-| `oz.device.heartbeat(status)` | [`PUT /v1/device/heartbeat`](/reference/heartbeat/) |
-| `oz.device.config()` | [`GET /v1/device/config`](/reference/config/) |
+| `oz.audio({ audio, meta })` | [`POST /v1/audio`](/reference/audio/) |
+| `oz.transcripts(chunk)` | [`POST /v1/transcripts`](/reference/transcripts/) |
+| `oz.heartbeat(status)` | [`PUT /v1/device/heartbeat`](/reference/heartbeat/) |
+| `oz.config()` | [`GET /v1/device/config`](/reference/config/) |
 
-Request and response types use the wire's snake_case names, so the JSON in these docs pastes straight in.
+Every method takes an optional `{ signal }` last. Request and response types use the API's snake_case names, so the JSON in these docs pastes straight in.
 
-```ts
-import type { TranscriptChunk, Turn } from "@ozdotcomputer/sdk-ts";
+## Errors and retries
 
-const turn: Turn = { text: "Ship Friday.", start_ms: 0, end_ms: 900, speaker_name: "Nora" };
-```
-
-## Errors
-
-Every problem response throws an `OzProblem` with the parsed body.
+A non-2xx answer throws `OzApiError`. Branch on `code`, never on `message`.
 
 ```ts
-import { OzProblem } from "@ozdotcomputer/sdk-ts";
+import { OzApiError } from "@ozdotcomputer/sdk-ts";
 
 try {
-  await oz.device.config();
+  await oz.config();
 } catch (err) {
-  if (err instanceof OzProblem) {
-    console.error(err.status, err.code, err.type);
-    if (err.code === "upgrade_required") console.error("Update to", err.body.minimum_version);
+  if (err instanceof OzApiError) {
+    console.error(err.status, err.code, err.retryAfter);
   }
   throw err;
 }
 ```
 
-Network failures throw `OzNetworkError` after retries run out.
+`problem` holds the whole [problem body](/reference/errors/) when the runtime sent one. `retryAfter` is in seconds.
+
+The client does not retry. Sending the same body again is always safe, so retry from your own queue. See [Retries and duplicates](/guides/retries/).
 
 ## What it sends
 
-Only the requests you make, to the `baseUrl` you give, with `User-Agent: sdk-ts/1.0.0` (plus your own prefix). No telemetry. See [What we collect](/what-we-collect/).
+Only the requests you make, to the `baseUrl` you give, with a `User-Agent` of `sdk-ts/<version>`. No telemetry. See [What we collect](/what-we-collect/).
 
 ## Source
 
-[github.com/ozdotcomputer/sdk-ts](https://github.com/ozdotcomputer/sdk-ts), Apache 2.0. The client is generated: change the spec in `sdk-effect`, not the client.
+[github.com/ozdotcomputer/sdk-ts](https://github.com/ozdotcomputer/sdk-ts), Apache 2.0. Types are generated: change the contract in `sdk-effect`, not the client.

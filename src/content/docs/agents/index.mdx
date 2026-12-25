@@ -11,7 +11,7 @@ Your team decides things out loud: at standup, over lunch, at the whiteboard. Mo
 You do not need a new tool for this. Add one URL to the agent you already use, sign in once, and it can look up what was said, who said it, and what came of the day.
 
 <Status state="shipped" lead="Live today with any agent that supports remote MCP servers.">
-  Agents can read, not write. Adding list entries and calendar events from an agent comes in Q2.
+  Agents can read, not write. List changes and suggested fixes [come next](/mcp/#coming-next).
 </Status>
 
 ## What you can do
@@ -68,7 +68,7 @@ It quotes the stored lines with their ids, so you can check them in the app.
   <LinkCard title="ChatGPT" href="/agents/chatgpt/" description="A custom MCP plugin on chatgpt.com." />
   <LinkCard title="Cursor" href="/agents/cursor/" description="One entry in mcp.json. Now part of Grok Build." />
   <LinkCard title="Grok and Grok Bot" href="/agents/grok/" description="The Grok app, or the Bot that acts across your apps." />
-  <LinkCard title="Muse" href="/agents/muse/" description="Planned. Waiting on Meta&apos;s connector directory." />
+  <LinkCard title="Muse" href="/agents/muse/" description="Not available yet. Muse takes no server URL." />
   <LinkCard title="Other agents" href="/agents/other/" description="VS Code, Windsurf, Gemini CLI and more." />
   <LinkCard title="Your own agent" href="/agents/own-agent/" description="Any MCP client, or the Agents SDK." />
 </CardGrid>
@@ -77,8 +77,8 @@ It quotes the stored lines with their ids, so you can check them in the app.
 
 - **One URL for everyone:** `https://gateway.ozishome.com/mcp`. After you sign in, the gateway sends your agent to your own runtime.
 - **The agent reads as you.** It sees what you can see in the app: shared lists and your private ones, the group's calendar and your own.
-- **No keys to paste.** Your agent opens an Oz sign-in in the browser. You enter the code we email you and approve read access.
-- **Revoke any time** in **Settings**, **Connections**.
+- **No keys to paste.** Your agent opens an Oz sign-in in the browser. You enter the code we email you and choose **Allow**.
+- **To stop,** remove Oz in your agent's own settings. A list of connected agents in the Oz app, where you can disconnect each one, comes with the next release.
 - **What was heard is evidence, not fact.** Oz tells your agent so, and asks it to check who said something before treating it as settled.
 
-Tools, scopes and limits: [MCP reference](/mcp/).
+Tools and limits: [MCP reference](/mcp/).

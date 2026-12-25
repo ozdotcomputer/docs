@@ -10,9 +10,7 @@ import Status from "../../../components/Status.astro";
 
 Returns this device's capture settings and a profile of the group: names, time zone and the people a transcriber should expect. Fetch it at start and when `version` changes. It is also the cheapest way to check a token.
 
-<Status state="shipped">
-  The live response still carries each member's `dob` and `voice_note`, left from when the Pi did its own transcription. They come out before the preview opens, so this page leaves them out.
-</Status>
+<Status state="shipped" />
 
 ## Example
 
@@ -26,7 +24,7 @@ curl -s "$OZ_RUNTIME_URL/v1/device/config" -H "Authorization: Bearer $OZ_DEVICE_
 
 ```json
 {
-  "device_id": "dev_7c1e2a90EXAMPLE",
+  "device_id": "00000000-0000-4000-8000-000000000001",
   "hostname": "studio",
   "led_mode": "doa",
   "capture_window": "speech_cut",
@@ -38,13 +36,13 @@ curl -s "$OZ_RUNTIME_URL/v1/device/config" -H "Authorization: Bearer $OZ_DEVICE_
     "name": "Kestrel Labs",
     "time_zone": "America/New_York",
     "members": [
-      { "id": "per_mira", "name": "Mira Okafor", "nickname": "Mira", "pronouns": "she/her", "role": "admin" },
+      { "id": "per_mira", "name": "Mira Okafor", "nickname": "Mira", "pronouns": "she/her", "role": "member" },
       { "id": "per_theo", "name": "Theo Lindqvist", "nickname": null, "pronouns": "he/him", "role": "member" }
     ],
     "member_relations": [],
     "visitors": [{ "id": "vis_jules", "name": "Jules", "relationship": "contractor" }],
     "outsiders": [],
-    "mixup_pairs": [{ "a": "Mira", "b": "Nora" }]
+    "mixup_pairs": []
   }
 }
 ```
@@ -69,10 +67,11 @@ curl -s "$OZ_RUNTIME_URL/v1/device/config" -H "Authorization: Bearer $OZ_DEVICE_
 | `members` | People in the group: `id`, `name`, `nickname`, `pronouns`, `role`. No dates of birth or notes |
 | `visitors` | Regular visitors with a `relationship` |
 | `outsiders` | People who are talked about but not in the room, with `aliases` and `ties` |
-| `mixup_pairs` | Names a transcriber tends to confuse. Use them in your vocabulary or prompt |
+| `member_relations` | How members relate to each other, as short phrases |
+| `mixup_pairs` | Pairs of member ids whose voices get confused. Always empty today |
 
 Use the profile to prime your own transcriber with names, if you [bring your own transcription](/guides/own-transcription/). Do not cache it longer than until `version` changes.
 
 ### Errors
 
-`401`, `403`, `426`, `429` and `5xx` as on every route. See [Errors](/reference/errors/).
+`401`, `403`, `429` and `5xx` as on every route. See [Errors](/reference/errors/).

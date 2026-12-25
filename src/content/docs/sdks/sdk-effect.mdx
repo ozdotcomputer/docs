@@ -1,64 +1,47 @@
 ---
 title: sdk-effect
-description: The Effect HttpApi definitions of the /v1 wire. Source of the spec and the fixtures.
-sidebar:
-  badge:
-    text: Partly shipped
-    variant: success
+description: The Effect HttpApi definitions of the /v1 API. Source of the OpenAPI spec.
 ---
 
 import Status from "../../../components/Status.astro";
 
-`sdk-effect` is where the `/v1` contract is defined, as Effect `HttpApi` groups. The OpenAPI spec and the conformance fixtures are generated from it. Use it directly if you build on [Effect](https://effect.website), or read it as the source of truth for every other client.
+`sdk-effect` is where the `/v1` contract is defined, as an [Effect](https://effect.website) `HttpApi` group. The runtime serves these same definitions, and the OpenAPI spec is generated from them.
 
-<Status state="shipped">
-  `@ozdotcomputer/sdk-effect@0.0.0` is on npm with the problem types and deprecation headers. The device group, `openapi/v1.json` and fixtures arrive in 1.0.0, in progress.
-</Status>
+If you only want to call the API, use [`sdk-ts`](/sdks/sdk-ts/) or [`sdk-go`](/sdks/sdk-go/). Use this package if you build on Effect or want the schemas.
+
+<Status state="shipped" lead="1.1.0 is on npm." />
 
 ```sh
 pnpm add @ozdotcomputer/sdk-effect effect
 ```
 
-## In 0.0.0 today
+## What is in it
+
+| Export | What it is |
+| --- | --- |
+| `DeviceV1Group` | The four `/v1` endpoints as an `HttpApiGroup` |
+| `TranscriptsPayload`, `AudioMeta`, `CaptureStart` and others | A schema for each body |
+| `DeviceBearerAuth`, `DevicePrincipal` | Device token auth |
+| `ConflictProblem` and others, `V1_PROBLEMS` | A tagged error for each [problem code](/reference/errors/) |
+| `v1OpenApi`, `v1ContractFixtures` | The spec and the example bodies, as values |
+
+Check a chunk before you send it:
 
 ```ts
-import { ConflictProblem, PROBLEM_TYPE_BASE, V1_PROBLEMS, deprecationHeaders } from "@ozdotcomputer/sdk-effect";
+import { TranscriptsPayload } from "@ozdotcomputer/sdk-effect";
+import { Schema } from "effect";
 
-PROBLEM_TYPE_BASE; // "https://oz.computer/problems/"
-V1_PROBLEMS.map((P) => P.name); // every /v1 problem class, in status order
+const chunk = Schema.decodeUnknownSync(TranscriptsPayload)(JSON.parse(input));
 ```
-
-## In 1.0.0
-
-A typed client derived from the same definitions the runtime serves:
-
-```ts
-import { Effect } from "effect";
-import { FetchHttpClient } from "effect/http";
-import { HttpApiClient } from "effect/http-api";
-import { OzV1Api } from "@ozdotcomputer/sdk-effect";
-
-const program = Effect.gen(function* () {
-  const oz = yield* HttpApiClient.make(OzV1Api, { baseUrl: process.env.OZ_RUNTIME_URL });
-  const config = yield* oz.DeviceV1.config();
-  yield* Effect.log(`device ${config.hostname} in ${config.profile.time_zone}`);
-}).pipe(
-  Effect.catchTag("UpgradeRequiredProblem", (p) => Effect.logError(`update to ${p.minimum_version}`)),
-);
-```
-
-Each problem is a tagged error, so `Effect.catchTag` narrows on the code.
 
 ## Release assets
 
-Each release attaches:
-
 | Asset | Use |
 | --- | --- |
-| `openapi.json` | The `/v1` spec, semver `1.x.y` |
-| `fixtures.tar.gz` | Request and response pairs every client must pass, including unknown fields and unknown enum values |
+| [`v1.json`](https://github.com/ozdotcomputer/sdk-effect/releases/latest/download/v1.json) | The OpenAPI spec |
+| [`contract.tar.gz`](https://github.com/ozdotcomputer/sdk-effect/releases/latest/download/contract.tar.gz) | The spec plus example request and response bodies |
 
-A bot opens a PR in `sdk-ts`, `sdk-go` and these docs for every release.
+A bot opens a pull request in `sdk-ts`, `sdk-go` and these docs for every release.
 
 ## Contributing
 

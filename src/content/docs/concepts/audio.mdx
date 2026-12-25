@@ -9,7 +9,7 @@ import Status from "../../../components/Status.astro";
 
 ## Chunks
 
-A chunk is one stretch of audio from one device. Mics cut chunks at pauses, so most run between one and five minutes. Each chunk carries:
+A chunk is one stretch of audio from one device. Good chunks end at a pause and run from about 10 seconds to a minute. Each chunk carries:
 
 - when capture started, as an instant or as local time plus a time zone
 - how long it runs
@@ -35,11 +35,13 @@ This is why a show playing in the room never turns into a decision.
 
 Oz sends each chunk that passes to a speech-to-text provider. The provider is swappable per runtime, and nothing downstream depends on which one runs. With each chunk Oz sends:
 
-- the names of the people in your group, so it can label speakers by name
+- the names of the people in your group
 - the last few lines from the same device, for context
 - your group's vocabulary, including words it tends to mix up
 
-The provider returns lines of text with a speaker label and start and end offsets. Those become [turns](/concepts/turns/).
+The provider returns lines of text with start and end offsets. Those become [turns](/concepts/turns/).
+
+Builder runtimes use AssemblyAI by default. It returns the words but does not name speakers from your group, so turns from audio show as `uncertain` until someone fixes them in the app. If you know who is speaking, send [your own transcripts](/guides/own-transcription/) with `speaker_name`.
 
 ## Chunk states
 

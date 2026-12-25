@@ -2,23 +2,24 @@ import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightLinksValidator from "starlight-links-validator";
 import starlightOpenAPI, { createOpenAPISidebarGroup } from "starlight-openapi";
+import { ozCodeTheme } from "./src/oz-code-theme.ts";
 
 const openAPIGroup = createOpenAPISidebarGroup();
 
 export default defineConfig({
-  site: "https://docs.oz.computer",
-  redirects: { "/overview": "/", "/problems": "/reference/errors/", "/pi-mic": "/templates/pi-mic/" },
+  site: "https://oz.computer",
+  redirects: { "/problems": "/reference/errors/", "/pi-mic": "/templates/pi-mic/" },
   integrations: [
     starlight({
       title: "oz.computer",
-      description: "Oz turns what your startup decides out loud into context your agents can query. Open SDKs, a mic template and a documented MCP.",
-      logo: { src: "./public/favicon.svg", replacesTitle: false },
+      description: "Oz turns what your startup decides out loud into context your agents can query. Open SDKs, a documented API and MCP.",
+      logo: { src: "./src/assets/logo.svg", alt: "Oz", replacesTitle: false },
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/ozdotcomputer" }],
       editLink: { baseUrl: "https://github.com/ozdotcomputer/docs/edit/main/" },
       plugins: [
         // Fails the build on a broken internal link or anchor in a docs page. It cannot see
-        // the custom /problems/ pages, so scripts/check-links.mjs covers those after the build.
-        starlightLinksValidator({ exclude: ["/problems/*"] }),
+        // the landing or the custom /problems/ pages, so scripts/check-links.mjs covers those after the build.
+        starlightLinksValidator({ exclude: ["/problems/*", "/api/", "/#access"] }),
         // Renders openapi/device.json, the published /v1 spec, under /api/.
         starlightOpenAPI([
           {
@@ -29,19 +30,35 @@ export default defineConfig({
         ]),
       ],
       customCss: ["./src/styles/starlight.css"],
-      // Code blocks match the landing's terminal: one dark theme in both modes.
+      // The brand starts in dark mode. Runs before Starlight's own theme script and
+      // leaves the picker alone: a stored choice, including Auto, always wins.
+      head: [
+        {
+          tag: "script",
+          content: `try { if (localStorage.getItem("starlight-theme") === null) localStorage.setItem("starlight-theme", "dark"); } catch {}`,
+        },
+      ],
+      // Code is always on Ink, in both modes.
       expressiveCode: {
-        themes: ["github-dark-default"],
+        themes: [ozCodeTheme],
         useStarlightUiThemeColors: false,
         styleOverrides: {
           borderRadius: "14px",
-          codeFontFamily: '"JetBrains Mono Variable", ui-monospace, monospace',
-          codeBackground: "oklch(0.19 0.016 50)",
-          borderColor: "oklch(0.26 0.02 50)",
+          codeFontFamily: "var(--oz-mono)",
+          codeLineHeight: "1.6",
+          codeBackground: "var(--oz-ink)",
+          borderColor: "var(--oz-ink-line)",
+          uiFontFamily: "var(--oz-text)",
           frames: {
-            editorTabBarBackground: "oklch(0.19 0.016 50)",
-            terminalTitlebarBackground: "oklch(0.19 0.016 50)",
-            frameBoxShadowCssValue: "0 30px 60px -30px oklch(0.2 0.02 50 / 0.45)",
+            editorTabBarBackground: "var(--oz-ink)",
+            editorActiveTabBackground: "var(--oz-ink)",
+            editorActiveTabForeground: "var(--oz-lilac)",
+            editorActiveTabIndicatorTopColor: "transparent",
+            terminalTitlebarBackground: "var(--oz-ink)",
+            terminalTitlebarBorderBottomColor: "var(--oz-ink-line)",
+            terminalTitlebarForeground: "var(--oz-lilac)",
+            terminalTitlebarDotsForeground: "var(--oz-lilac)",
+            frameBoxShadowCssValue: "none",
           },
         },
       },
@@ -49,9 +66,9 @@ export default defineConfig({
         {
           label: "Start",
           items: [
-            { label: "How it fits together", link: "/" },
+            { label: "How it fits together", slug: "overview" },
+            { label: "Quickstart: no hardware", slug: "quickstart/no-hardware" },
             { label: "Quickstart with a Pi", slug: "quickstart/pi" },
-            { label: "No hardware", slug: "quickstart/no-hardware" },
             { label: "Developer section", slug: "developer-section" },
             { label: "Preview status", slug: "status" },
           ],
@@ -122,6 +139,7 @@ export default defineConfig({
           label: "Policies",
           items: [
             { label: "What we collect", slug: "what-we-collect" },
+            { label: "Data policy", slug: "data-policy" },
             { label: "Support and updates", slug: "support" },
             { label: "Licenses and contributing", slug: "licenses" },
           ],

@@ -5,7 +5,7 @@ description: What the SDKs and mic templates send, what they never send, and wha
 
 ## What the code sends
 
-Only what you configure, to the runtime you configure, plus a `User-Agent`. The `pi-mic` template sends audio only to the runtime you paired it with.
+Only what you configure, to the runtime you configure, plus a `User-Agent`. The planned `pi-mic` template will send audio only to the runtime you pair it with.
 
 ## What it never sends
 
@@ -13,4 +13,4 @@ No telemetry, no analytics, nothing to third parties.
 
 ## What happens on our side
 
-The hosted runtime records server-side metrics only. Those metrics carry no transcript text and no audio. The [data policy](https://oz.computer/data-policy) covers the rest.
+The hosted runtime records server-side metrics only. Those metrics carry no transcript text and no audio. The [data policy](/data-policy/) covers the rest.

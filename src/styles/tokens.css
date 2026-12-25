@@ -1,0 +1,29 @@
+@import "@fontsource-variable/bricolage-grotesque/opsz.css";
+@import "@fontsource-variable/gabarito";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* The Oz brand book, Quiet volume: Ink and Lavender carry the page, and a color
+   only appears when it means something. Violet is Oz or the one main action,
+   teal is done, amber is still open. Use the token names, not the hex values. */
+:root {
+  --oz-violet: #b451db;
+  --oz-violet-light: #eab4ff;
+  --oz-violet-dark: #361a41;
+  --oz-pink: #f180a3;
+  --oz-amber: #ffb771;
+  --oz-teal: #2eb8bc;
+  --oz-lavender: #f5ebf9;
+  --oz-lilac: #cdc0d3;
+  --oz-grey: #665d6a;
+  --oz-ink: #150d18;
+
+  /* Steps between Ink and Lavender for surfaces and hairlines. */
+  --oz-ink-raised: color-mix(in srgb, var(--oz-ink) 92%, var(--oz-lavender));
+  --oz-ink-line: color-mix(in srgb, var(--oz-ink) 80%, var(--oz-lavender));
+  --oz-lilac-dim: color-mix(in srgb, var(--oz-lilac) 80%, var(--oz-ink));
+  --oz-lavender-line: color-mix(in srgb, var(--oz-lavender) 82%, var(--oz-ink));
+
+  --oz-display: "Bricolage Grotesque Variable", "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --oz-text: "Gabarito Variable", Gabarito, ui-sans-serif, system-ui, sans-serif;
+  --oz-mono: "JetBrains Mono Variable", ui-monospace, SFMono-Regular, Menlo, monospace;
+}

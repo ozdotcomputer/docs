@@ -42,6 +42,7 @@
   --sl-text-h3: 1.375rem;
   --sl-text-h4: 1.125rem;
 }
+/* Light mode is a white page with Lavender boxes, as in the brand book. */
 :root[data-theme="light"] {
   --sl-color-white: var(--oz-ink);
   --sl-color-gray-1: var(--oz-ink);
@@ -49,21 +50,21 @@
   --sl-color-gray-3: var(--oz-grey);
   --sl-color-gray-4: var(--oz-grey);
   --sl-color-gray-5: var(--oz-lavender-line);
-  --sl-color-gray-6: #fff;
-  --sl-color-gray-7: #fff;
-  --sl-color-black: var(--oz-lavender);
+  --sl-color-gray-6: var(--oz-lavender);
+  --sl-color-gray-7: var(--oz-lavender);
+  --sl-color-black: #fff;
 
-  --sl-color-accent-low: #fff;
+  --sl-color-accent-low: var(--oz-lavender);
   --sl-color-accent: var(--oz-violet-dark);
   --sl-color-accent-high: var(--oz-violet-dark);
 
   --sl-color-text-accent: var(--oz-violet-dark);
   --sl-color-text-invert: #fff;
-  --sl-color-bg: var(--oz-lavender);
+  --sl-color-bg: #fff;
   --sl-color-bg-accent: var(--oz-violet-dark);
-  --sl-color-bg-nav: var(--oz-lavender);
-  --sl-color-bg-sidebar: var(--oz-lavender);
-  --sl-color-bg-inline-code: #fff;
+  --sl-color-bg-nav: #fff;
+  --sl-color-bg-sidebar: #fff;
+  --sl-color-bg-inline-code: var(--oz-lavender);
   --sl-color-hairline-light: var(--oz-lavender-line);
   --sl-color-hairline: var(--oz-lavender-line);
   --sl-color-hairline-shade: var(--oz-lavender-line);
@@ -73,7 +74,7 @@
   color-scheme: dark;
 }
 
-/* The hat logo, then the address in mono, as in the landing header. */
+/* The logo, then the address in mono, as in the landing header. */
 .site-title {
   font: 600 0.95rem var(--sl-font-mono);
   color: var(--sl-color-white);

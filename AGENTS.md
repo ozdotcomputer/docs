@@ -38,7 +38,8 @@ Follows the Quiet volume of the Oz brand book.
 
 - `src/styles/tokens.css` holds the tokens and fonts. Use the token names, not
   hex. `src/oz-code-theme.ts` repeats the values because Shiki needs plain hex.
-- Ink and Lavender carry the page. Color has a job: violet is Oz or the one
+- Ink and Lavender carry the page. In light mode the page is white with Lavender
+  boxes. Color has a job: violet is Oz or the one
   main action, teal is done, amber is still open. No pattern, shadows or
   decorative color.
 - Dark is the default for a first visit. The theme picker still offers Light
@@ -46,8 +47,9 @@ Follows the Quiet volume of the Oz brand book.
 - Bricolage Grotesque only for headlines on the landing, Gabarito for all other
   text, JetBrains Mono for code, addresses and numbers.
 - One brand line per page (landing only). Never draw it like a sound wave.
-- `src/assets/logo.svg` and `public/favicon.svg` are traced from the brand
-  book. Replace the paths with the original file.
+- `src/assets/logo.svg` and `public/favicon.svg` are the original files from the
+  brand book. Do not redraw or recolor them.
+- A button on Violet has a white label. Text on Amber, Teal and Pink is Ink.
 
 ## Rules
 

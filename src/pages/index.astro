@@ -31,7 +31,7 @@ const builds = [
   },
 ];
 
-const snippet = '<span class="c"># Tuesday standup, as your call recorder would send it</span>\ncurl -X POST https://$OZ_URL/v1/transcripts \\\n  -H "Authorization: Bearer $OZ_DEVICE_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "capture_start": {\n      "kind": "instant",\n      "at": "2026-12-08T10:14:03-05:00"\n    },\n    "duration_ms": 9200,\n    "clock_synced": true,\n    "turns": [{\n      "text": "Cut SSO from the March launch. Magic links first.",\n      "start_ms": 0, "end_ms": 3400,\n      "speaker_name": "Mira"\n    }]\n  }\'\n\n<span class="c"># Thursday, in Cursor</span>\n<span class="p">&gt;</span> Should I keep building the SAML flow?\n<span class="a">Checking what the team said about SSO…</span>\nNo. SSO was cut from the March launch at Tuesday\'s\nstandup. Mira asked for magic links first.';
+const snippet = '<span class="c"># Tuesday standup, as your call recorder would send it</span>\ncurl -X POST https://$OZ_URL/v1/transcripts \\\n  -H "Authorization: Bearer $OZ_DEVICE_TOKEN" \\\n  -H "Content-Type: application/json" \\\n  -d \'{\n    "capture_start": {\n      "kind": "instant",\n      "at": "2026-12-08T10:14:03-05:00"\n    },\n    "duration_ms": 9200,\n    "clock_synced": true,\n    "turns": [{\n      "text": "Cut SSO from the March launch. Magic links first.",\n      "start_ms": 0, "end_ms": 3400,\n      "speaker_name": "Mira"\n    }]\n  }\'\n\n<span class="c"># Thursday, in Cursor</span>\n<span class="p">&gt;</span> <span class="q">Should I keep building the SAML flow?</span>\n<span class="c">Checking what the team said about SSO…</span>\nNo. SSO was cut from the March launch at Tuesday\'s\nstandup. Mira asked for magic links first.';
 
 const stages = [
   ["Receive", "Takes audio or transcripts from your team's devices. Something sent twice is only kept once."],
@@ -82,7 +82,7 @@ const standards = [
   </head>
   <body>
     <header class="nav wrap">
-      <a class="brand" href="/"><img src={logo.src} alt="Oz" width="35" height="26" /> oz.computer</a>
+      <a class="brand" href="/"><img src={logo.src} alt="Oz" width="46" height="26" /> oz.computer</a>
       <nav>
         <a href="/overview/">Docs</a>
         <a class="wide" href="/wire/">API</a>

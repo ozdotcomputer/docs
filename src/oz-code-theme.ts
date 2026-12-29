@@ -1,5 +1,5 @@
-// Code colors from the brand book: violet for commands and keywords, light violet
-// for addresses and field names, amber for typed text. Shiki needs plain hex values, so
+// Code colors from the brand book: violet for the prompt and keywords, light violet
+// for addresses and field names, amber for typed text. Commands stay Lavender. Shiki needs plain hex values, so
 // these repeat src/styles/tokens.css.
 const violetLight = "#eab4ff";
 const violet = "#b451db";
@@ -20,7 +20,7 @@ export const ozCodeTheme = {
     { scope: ["keyword.operator", "punctuation"], settings: { foreground: lilac } },
     { scope: ["string", "punctuation.definition.string", "constant.other.symbol"], settings: { foreground: amber } },
     { scope: ["constant.numeric", "constant.language", "constant.other"], settings: { foreground: lavender } },
-    { scope: ["entity.name.function", "entity.name.command", "support.function"], settings: { foreground: violet } },
+    { scope: ["entity.name.function", "entity.name.command", "support.function"], settings: { foreground: lavender } },
     {
       scope: ["string.unquoted", "entity.name.type", "entity.name.tag", "support.type.property-name", "punctuation.support.type.property-name", "variable.other.property", "markup.underline.link"],
       settings: { foreground: violetLight },
